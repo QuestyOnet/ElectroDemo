@@ -1,2 +1,7 @@
+import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwind from "@tailwindcss/vite";
-export default { plugins: [tailwind()] };
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [tailwind(), cloudflare()],
+});
