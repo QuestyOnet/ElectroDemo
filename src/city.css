@@ -228,11 +228,7 @@
   display: block;
   font-size: 15px;
 }
-.terms label + label {
-  margin-top: 16px;
-}
 .terms select,
-.terms input[type="number"],
 .contactFields :is(input, textarea) {
   color: #fff;
   border: 1px solid #ffffff30;
@@ -279,56 +275,63 @@
   }
 }
 
+.terms {
+  container-type: inline-size;
+}
 #rates .modes {
-  font-size: clamp(24px, 3.8vw, 72px);
+  margin: 20px 0 32px;
+  font-size: min(9.25cqw, 72px);
   line-height: 1.15;
-  letter-spacing: -0.055em;
   white-space: nowrap;
-  margin: 20px 0 36px;
-  color: #a6a4a2;
+}
+.modes > span {
+  margin-inline: .33em;
+  color: #aaa9a8;
 }
 .modes button {
   position: relative;
+  isolation: isolate;
+  min-height: 44px;
+  padding: .17em .26em;
   font: inherit;
   letter-spacing: inherit;
-  min-height: 44px;
-  color: #f4f4f4;
-  transition: color 0.2s;
+  text-decoration: underline dashed #ffffff6e .035em;
+  text-underline-offset: .15em;
+  transition: color .18s;
 }
-.modes button:hover {
-  color: #ffd4ac;
-}
-.modes button[aria-pressed="true"] {
-  color: #ffa35f;
-}
-.modes button::after {
+.modes button::before {
   content: "";
   position: absolute;
-  inset: auto 0 -7px;
-  height: 0.22em;
-  background: #ff994e;
-  clip-path: polygon(
-    0 60%,
-    9% 36%,
-    20% 27%,
-    15% 34%,
-    40% 12%,
-    69% 5%,
-    94% 21%,
-    100% 42%,
-    73% 35%,
-    97% 52%,
-    62% 47%,
-    27% 62%,
-    3% 96%,
-    12% 66%
-  );
-  transform: scaleX(0);
+  z-index: -1;
+  inset: calc(50% + .045em) -.05em auto;
+  height: 1.58em;
+  translate: 0 -50%;
+  background: url("./tariff-brush.svg") center / 100% 100% no-repeat;
+  opacity: 0;
+  transform: scaleX(.86);
   transform-origin: left;
-  transition: transform 0.32s;
+  transition: opacity .16s, transform .26s ease-out;
 }
-.modes button[aria-pressed="true"]::after {
+.modes button:first-child::before {
+  transform-origin: right;
+}
+.modes button:last-child {
+  margin-right: .095em;
+}
+.modes button:last-child[aria-pressed="false"] {
+  margin-right: -.2em;
+}
+.modes button:is(:hover, :focus-visible) {
+  color: #ffb078;
+  text-decoration-color: currentColor;
+}
+.modes button[aria-pressed="true"] {
+  color: #1c1007;
+  text-decoration: none;
+}
+.modes button[aria-pressed="true"]::before {
   transform: scaleX(1);
+  opacity: 1;
 }
 .terms > label:first-of-type {
   margin-bottom: 20px;
@@ -349,9 +352,6 @@
   color: #ffb780;
 }
 @media (max-width: 850px) {
-  #rates .modes {
-    font-size: clamp(25px, 7.8vw, 52px);
-  }
   .brushTrail {
     width: 100%;
     height: 66px;
@@ -359,7 +359,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .modes button::after {
+  .modes button::before,
+  .modes button {
     transition: none;
   }
 }

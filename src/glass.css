@@ -245,7 +245,7 @@ header .cta,
     padding: 101px var(--pad) 28px;
   }
   #home .visual {
-    top: calc(142px + 36vw);
+    top: calc(162px + 36vw);
   }
   #home .base {
     position: relative;
@@ -523,7 +523,8 @@ main summary:active,
   width: 7.6%;
   overflow: visible;
   filter: drop-shadow(0 2px 2px #0009);
-  animation: runAcross 19s linear infinite;
+  /* Cross the gap by the front wheel while the cat is watching. */
+  animation: runAcross 16s linear infinite;
 }
 .dog .fore,
 .dog .hind {
@@ -556,10 +557,10 @@ main summary:active,
 }
 @keyframes runAcross {
   0%,
-  7% {
+  2% {
     transform: translateX(1340%);
   }
-  45%,
+  44%,
   100% {
     transform: translateX(-110%);
   }

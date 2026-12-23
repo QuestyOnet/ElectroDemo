@@ -94,11 +94,11 @@ assert.equal(await p.locator(".langs").count(), 0);
 await p.click(".menu");
 await p.click(".drawer a:last-child");
 await p.click("form button.cta");
-await p.selectOption("#duration", { index: 1 });
+assert.equal(await p.locator("#duration, #months").count(), 0);
 assert.equal(await p.locator("form small").count(), 2);
 await p.click(".modes button:last-child");
 await p.click(".modes button:first-child");
-await p.selectOption("#duration", { index: 0 });
+assert.equal(await p.locator("#duration, #months").count(), 0);
 for (const [id, value] of Object.entries({
   name: "Иван Иванов",
   tel: "+79990000000",
@@ -108,24 +108,21 @@ for (const [id, value] of Object.entries({
 await p.click("form button.cta");
 await p.waitForSelector("#emailError");
 await p.fill("#email", "");
-await p.waitForSelector("#durationError");
-assert.equal(await p.locator("#duration option").count(), 7);
-for (let index = 1; index <= 6; index++)
-  await p.selectOption("#duration", { index });
+assert.equal(await p.locator("form [role=alert]").count(), 0);
 assert.equal(
   await p.locator("figure img").evaluate((el) => getComputedStyle(el).filter),
   "none",
 );
 assert.equal(await p.locator("dd").count(), 5);
-assert.equal(await p.inputValue("#duration"), "Более 1 года");
 assert.equal(await p.locator("#rates #contacts").count(), 1);
 assert.equal(await p.locator(".seatLink").innerText(), "");
 assert.equal(await p.locator('a[href*=".pdf"]').count(), 0);
-await p.fill("#months", "12");
-await p.click("form button.cta");
-await p.waitForSelector("#monthsError");
-await p.fill("#months", "18");
-assert.match(await p.innerText(".bill"), /За 5[45]\d д/);
+assert.equal(
+  await p
+    .locator("#rates")
+    .evaluate((form) => new FormData(form).has("duration")),
+  false,
+);
 assert.match(
   await p.innerText(".bill"),
   /600р в день, оплачивается залог 5 тысяч и первая неделя/,
@@ -142,9 +139,11 @@ assert.equal(await p.locator("form [role=status] p").count(), 0);
 await p.click("form button.cta");
 await p.waitForSelector("[role=status] p");
 console.log(await p.innerText("[role=status]"));
-await p.locator(".statement").scrollIntoViewIfNeeded();
+assert.equal(await p.locator("#about audio, .statement").count(), 0);
+assert.equal(await p.locator("#about article").count(), 4);
+await p.locator("#about").scrollIntoViewIfNeeded();
 await p.waitForTimeout(1000);
-await p.locator(".statement").screenshot({ path: ".runtime/about.png" });
+await p.locator("#about").screenshot({ path: ".runtime/about.png" });
 
 await p.locator(".partPin").first().click();
 assert.match(await p.innerText(".partControls"), /Кольцевая фара/);
@@ -182,9 +181,9 @@ for (const [i, total] of ["130000", "135000", "142000"].entries()) {
   assert.equal(
     await p.inputValue("#duration"),
     [
-      "Быстрый · 20 недель",
-      "Оптимальный · 25 недель",
-      "Комфортный · 33 недели",
+      "Быстрый · 4 месяца 20 дней",
+      "Оптимальный · 5 месяцев 25 дней",
+      "Комфортный · 7 месяцев 21 день",
     ][i],
   );
 }
@@ -203,6 +202,17 @@ assert.equal(await p.locator(".story,.timebar,input[type=date]").count(), 0);
 await p.click("#rates .pickup button:last-child");
 await p.locator("#rates input[type=range]").fill("21");
 assert.equal(await p.innerText("form output"), "Через 21 день");
+const pickupRange = p.locator("#rates input[type=range]");
+const pickupDate = p.locator('#rates input[name="start"]');
+const buyDate = await pickupDate.inputValue();
+await p.click(".modes button:first-child");
+assert.equal(await pickupRange.getAttribute("max"), "20");
+assert.equal(await pickupRange.inputValue(), "20");
+assert.equal(await p.innerText("form output"), "Через 20 дней");
+assert.equal(Date.parse(buyDate) - Date.parse(await pickupDate.inputValue()), 86400000);
+await p.click(".modes button:last-child");
+assert.equal(await pickupRange.getAttribute("max"), "90");
+assert.equal(await pickupDate.inputValue(), buyDate);
 await p.click("form .pickup button:nth-child(2)");
 assert.equal(
   await p.getAttribute("#rates .pickup button:nth-child(2)", "aria-pressed"),
@@ -239,17 +249,39 @@ for (const [from, to, index] of [
   }
   await mobile.locator(".frame-" + index + " img").waitFor({ timeout: 4000 });
 }
-await mobile.setViewportSize({ width: 320, height: 800 });
-for (const [year, days] of [
-  [2026, 59],
-  [2027, 60],
+for (const [width, height] of [
+  [320, 568],
+  [375, 667],
+  [430, 932],
+  [568, 320],
+  [667, 375],
+  [844, 390],
+  [932, 430],
+  [768, 1024],
 ]) {
-  await mobile.clock.setFixedTime(new Date(year + "-12-30T12:00Z"));
-  await mobile.reload();
-  await mobile.selectOption("#duration", { index: 1 });
-  const bill = (await mobile.innerText(".bill")).replace(/\s/g, "");
-  assert.ok(bill.includes("За" + days) && bill.includes(String(days * 600)));
+  await mobile.setViewportSize({ width, height });
+  const layout = await mobile.evaluate(() => {
+    const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+    return {
+      width: document.documentElement.scrollWidth,
+      bottom: Math.max(box("#home .actions").bottom, box(".gallery").bottom),
+      menuBottom: box(".bar").bottom,
+      titleTop: box("h1").top,
+    };
+  });
+  assert.equal(layout.width, width);
+  assert.ok(layout.titleTop >= layout.menuBottom, `Header overlap at ${width}`);
+  assert.ok(layout.bottom <= height, `Hero controls below screen at ${width}`);
 }
+await mobile.setViewportSize({ width: 320, height: 800 });
+await mobile.tap(".menu");
+await mobile.tap('.drawer a[href="#collection"]');
+assert.equal(new URL(mobile.url()).hash, "#collection");
+await mobile.tap(".bar .cta");
+assert.equal(new URL(mobile.url()).hash, "#rates");
+assert.equal(await mobile.locator("#duration, #months").count(), 0);
+const bill = (await mobile.innerText(".bill")).replace(/\s/g, "");
+assert.ok(bill.includes("4200") && bill.includes("9200"));
 await mobile.click(".modes button:last-child");
 await mobile.locator(".plan").last().click();
 await mobile.click(".bill summary");
@@ -258,6 +290,17 @@ assert.equal(
   320,
 );
 await mobile.locator("#rates").screenshot({ path: ".runtime/rates320.png" });
+await mobile.tap("#contacts .cta");
+await mobile.waitForSelector("#nameError");
+await mobile.fill("#name", "Иван Иванов");
+await mobile.fill("#tel", "+79990000000");
+await mobile.setViewportSize({ width: 320, height: 310 });
+await mobile.tap("#email");
+const field = await mobile.locator("#email").boundingBox();
+assert.ok(field.y >= 70 && field.y + field.height <= 310);
+await mobile.setViewportSize({ width: 320, height: 800 });
+await mobile.tap("#contacts .cta");
+await mobile.waitForSelector("#contacts [role=status] p");
 const retina = await browser.newPage({
   viewport: { width: 1200, height: 800 },
   deviceScaleFactor: 2,

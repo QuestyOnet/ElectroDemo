@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 150">
+  <defs>
+    <linearGradient id="lid" x2=".2" y2="1">
+      <stop stop-color="#fff5a9"/>
+      <stop offset=".23" stop-color="#ffdc42"/>
+      <stop offset=".72" stop-color="#ffc014"/>
+      <stop offset="1" stop-color="#d47a00"/>
+    </linearGradient>
+    <linearGradient id="shell" x2=".95" y2=".18">
+      <stop stop-color="#837971"/>
+      <stop offset=".4" stop-color="#dfd8cc"/>
+      <stop offset="1" stop-color="#fffaf1"/>
+    </linearGradient>
+    <linearGradient id="visor" x2=".3" y2="1">
+      <stop stop-color="#0a1014"/>
+      <stop offset=".33" stop-color="#31363b"/>
+      <stop offset=".56" stop-color="#15191e"/>
+      <stop offset="1" stop-color="#030509"/>
+    </linearGradient>
+    <linearGradient id="scanner">
+      <stop stop-color="#292a2b"/>
+      <stop offset=".22" stop-color="#686566"/>
+      <stop offset=".44" stop-color="#29292b"/>
+      <stop offset=".8" stop-color="#101114"/>
+      <stop offset="1" stop-color="#82715c"/>
+    </linearGradient>
+    <g id="wheel">
+      <rect x="-9" y="-15" width="23" height="30" rx="9" fill="#17181a" stroke="#696967" stroke-width="1.5"/>
+      <ellipse cx="-3" rx="10" ry="15" fill="#242426" stroke="#98958e" stroke-width="1.5"/>
+      <ellipse cx="-3" rx="6" ry="9" fill="url(#scanner)" stroke="#d4c7b5" stroke-width="1.5"/>
+      <ellipse cx="-3" rx="2.6" ry="4.3" fill="#ffb91e"/>
+    </g>
+  </defs>
+  <path d="M37 68 29 10" stroke="#bab1a2" stroke-width="2.6" stroke-linecap="round"/>
+  <path fill="url(#lid)" d="M30 11C21 8 14 18 2 14l4 10-2 10c13 3 19-8 29-4Z"/>
+  <g>
+    <rect x="83" y="24" width="32" height="24" rx="6" fill="url(#scanner)" stroke="#90847a"/>
+    <ellipse cx="99" cy="27" rx="15" ry="3" fill="#77736c"/>
+    <path d="M84 33q15 4 30 0v7q-15 4-30 0Z" fill="#0b1014"/>
+    <circle cx="106" cy="37" r="1.7" fill="#ff5638"/>
+    <rect x="126" y="115" width="24" height="32" rx="9" fill="url(#scanner)" stroke="#86817c" stroke-width="2"/>
+    <path fill="url(#shell)" d="M7 64Q6 54 32 52L134 49Q149 49 151 68L154 109Q155 122 143 124L76 130L18 123Q7 121 7 110Z"/>
+    <path d="M55 62H77L81 122H60Z" fill="#ffbf10"/>
+    <path fill="#101115" d="M10 53 130 47Q151 46 151 64L69 73 6 69Z"/>
+    <path fill="url(#lid)" stroke="#ffe894" stroke-width="1.2" d="M6 62Q5 52 16 50L60 43Q66 42 79 42L133 44Q148 44 151 58L74 65Q65 66 55 65Z"/>
+    <path fill="#fff3aa" opacity=".8" d="M26 51 66 44 126 46 67 49Z"/>
+    <path d="M7 65 63 69Q68 70 76 69L150 62" fill="none" stroke="#fff9de" stroke-width="3"/>
+    <path fill="url(#visor)" stroke="#676562" d="M72 85Q71 74 83 73L137 68Q149 67 150 78L152 100Q152 108 142 109L85 114Q74 115 73 104Z"/>
+    <path d="M79 81 110 75 82 101Z" fill="#fff" opacity=".055"/>
+    <path d="M96 85v10m34-13v10" stroke="#fff9dc" stroke-width="7" stroke-linecap="round"/>
+    <path fill="#181818" transform="translate(-10 -2) scale(1.07)" d="M48 101h-5V83h-3q-5 0-5 4 0 3 6 6l-5 8h-6l6-8q-6-3-6-7 0-8 10-8h8Z"/>
+    <path fill="#27292c" stroke="#86817c" stroke-width="1.4" d="M8 111 75 118 154 112Q157 126 146 128L82 135 14 128Z"/>
+    <path stroke="#fff4cc" stroke-width="3" stroke-linecap="round" d="M100 124 142 120"/>
+    <use href="#wheel" x="19" y="130"/>
+    <use href="#wheel" x="48" y="131"/>
+    <use href="#wheel" x="77" y="132"/>
+  </g>
+</svg>

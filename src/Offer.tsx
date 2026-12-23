@@ -7,14 +7,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import { ArrowUpRight, MessagesSquare, X } from "lucide-react";
-import {
-  longTerm,
-  models,
-  durations,
-  rental,
-  plans,
-  downPayment,
-} from "./content";
+import { content, models, rental, plans, downPayment } from "./content";
 const cost = (plan: (typeof plans)[number]) =>
   downPayment + plan.pay * plan.weeks;
 const baseCost = Math.min(...plans.map(cost));
@@ -24,35 +17,35 @@ function quantity(count: number, one: string, few: string, many: string) {
   const unit = plural.select(count);
   return count + " " + (unit === "one" ? one : unit === "few" ? few : many);
 }
-const weeks = (count: number) => quantity(count, "неделя", "недели", "недель");
+function buyoutTerm(weeks: number) {
+  const days = weeks * 7;
+  const months = Math.floor(days / 30);
+  const remainder = days % 30;
+  return [
+    months && quantity(months, "месяц", "месяца", "месяцев"),
+    remainder && quantity(remainder, "день", "дня", "дней"),
+  ].filter(Boolean).join(" ");
+}
 const calendar = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "UTC",
   day: "numeric",
   month: "long",
   year: "numeric",
 });
-function rentalDays(start: string, months: number) {
-  const date = new Date(start);
-  const last = new Date(
-    Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months + 1, 0),
-  );
-  last.setUTCDate(Math.min(date.getUTCDate(), last.getUTCDate()));
-  return (last.getTime() - date.getTime()) / day;
-}
 const money = (n: number) => Math.round(n).toLocaleString("ru-RU") + " ₽";
 export function useOffer() {
   const [bike, choose] = useState(models[0]);
   const [buy, mode] = useState(false),
     [id, setId] = useState(0),
-    [months, setMonths] = useState("13"),
-    [term, rent] = useState(""),
-    [days, setDays] = useState(1),
+    [requestedDays, setDays] = useState(1),
     [custom, setCustom] = useState(false),
     [base, update] = useState(today);
   useEffect(() => {
     const id = setInterval(() => update(today()), 15000);
     return () => clearInterval(id);
   }, []);
+  const maxDays = buy ? 90 : 20;
+  const days = Math.min(requestedDays, maxDays);
   const date = new Date(Date.parse(base) + days * day)
     .toISOString()
     .slice(0, 10);
@@ -68,18 +61,6 @@ export function useOffer() {
           { timeZone: "UTC" },
         )
       : "";
-  const choice = buy ? plan.name + " · " + weeks(plan.weeks) : term;
-  const extended = !buy && term === longTerm;
-  const validMonths =
-    Number.isInteger(+months) &&
-    +months >= 13 &&
-    Number.isFinite(
-      Date.UTC(
-        new Date(date).getUTCFullYear(),
-        new Date(date).getUTCMonth() + Number(months) + 1,
-        0,
-      ),
-    );
   return {
     bike,
     choose,
@@ -87,9 +68,8 @@ export function useOffer() {
     mode,
     id,
     setId,
-    term,
-    rent,
     date,
+    maxDays,
     days,
     setDays,
     custom,
@@ -100,11 +80,6 @@ export function useOffer() {
     due,
     total,
     end,
-    choice,
-    months,
-    setMonths,
-    extended,
-    validMonths,
   };
 }
 export type Offer = ReturnType<typeof useOffer>;
@@ -119,15 +94,6 @@ function Count({ value }: { value: number }) {
   return <motion.span>{label}</motion.span>;
 }
 export function Summary({ o }: { o: Offer }) {
-  const count =
-    !o.buy && o.term && (!o.extended || o.validMonths)
-      ? rentalDays(
-          o.date,
-          o.extended
-            ? Number(o.months)
-            : rental.months[durations.indexOf(o.term)],
-        )
-      : 0;
   return (
     <div className="receipt">
       <div>
@@ -184,18 +150,10 @@ export function Summary({ o }: { o: Offer }) {
           </p>
         </>
       ) : (
-        <>
-          {count > 0 && (
-            <div>
-              За {quantity(count, "день", "дня", "дней")}
-              <b>{money(count * rental.daily)}</b>
-            </div>
-          )}
-          <p>
-            {rental.daily}р в день, оплачивается залог {rental.deposit / 1000}{" "}
-            тысяч и первая неделя
-          </p>
-        </>
+        <p>
+          {rental.daily}р в день, оплачивается залог {rental.deposit / 1000}{" "}
+          тысяч и первая неделя
+        </p>
       )}
       <div>
         При получении<b>{money(o.due)}</b>
@@ -212,7 +170,7 @@ export function Pricing({
 }) {
   return (
     <div className="terms">
-      <div className="eyebrow">Тарифы · Демо</div>
+      <div className="eyebrow">Выберите тариф · Демо</div>
       <h2 className="modes">
         <button
           type="button"
@@ -220,8 +178,8 @@ export function Pricing({
           onClick={() => o.mode(false)}
         >
           Аренда
-        </button>{" "}
-        или{" "}
+        </button>
+        <span>или</span>
         <button type="button" aria-pressed={o.buy} onClick={() => o.mode(true)}>
           выкуп
         </button>
@@ -242,9 +200,14 @@ export function Pricing({
       </label>
       <input type="hidden" name="mode" value={o.buy ? "Выкуп" : "Аренда"} />
       {o.buy && (
-        <input type="hidden" name="duration" id="duration" value={o.choice} />
+        <input
+          type="hidden"
+          name="duration"
+          id="duration"
+          value={o.plan.name + " · " + buyoutTerm(o.plan.weeks)}
+        />
       )}
-      {o.buy ? (
+      {o.buy &&
         plans.map((p, i) => (
           <button
             type="button"
@@ -255,7 +218,7 @@ export function Pricing({
           >
             <span>
               {p.name}
-              <small>{weeks(p.weeks)}</small>
+              <small>{buyoutTerm(p.weeks)}</small>
             </span>
             <span>
               {money(p.pay)} / нед.
@@ -267,55 +230,7 @@ export function Pricing({
               </small>
             </span>
           </button>
-        ))
-      ) : (
-        <label>
-          Срок аренды
-          <select
-            required
-            id="duration"
-            name="duration"
-            aria-invalid={errors.includes("duration")}
-            aria-describedby={
-              errors.includes("duration") ? "durationError" : undefined
-            }
-            value={o.term}
-            onChange={(e) => o.rent(e.target.value)}
-          >
-            <option value="">Выберите срок</option>
-            {durations.map((d) => (
-              <option key={d}>{d}</option>
-            ))}
-          </select>
-        </label>
-      )}
-      {errors.includes("duration") && (
-        <small id="durationError" role="alert">
-          Выберите срок аренды
-        </small>
-      )}
-      {o.extended && (
-        <label>
-          Количество месяцев
-          <input
-            type="number"
-            min="13"
-            step="1"
-            id="months"
-            name="months"
-            required
-            value={o.months}
-            onChange={(e) => o.setMonths(e.target.value)}
-            aria-invalid={!o.validMonths}
-            aria-describedby={!o.validMonths ? "monthsError" : undefined}
-          />
-          {!o.validMonths && (
-            <small role="alert" id="monthsError">
-              Укажите целое число месяцев от 13
-            </small>
-          )}
-        </label>
-      )}
+        ))}
       <Pickup o={o} />
       {errors.includes("start") && (
         <small role="alert">Выберите дату начиная с завтра</small>
@@ -356,7 +271,7 @@ export function Pickup({ o }: { o: Offer }) {
             o.setCustom(true);
           }}
         >
-          Свой срок
+          Другая дата
         </button>
       </div>
       {o.custom && (
@@ -367,7 +282,7 @@ export function Pickup({ o }: { o: Offer }) {
             aria-valuetext={text}
             type="range"
             min="1"
-            max="90"
+            max={o.maxDays}
             value={o.days}
             onChange={(e) => o.setDays(+e.target.value)}
           />
@@ -384,7 +299,7 @@ const faq = [
   ],
   [
     "Можно ли выкупить велосипед?",
-    `Да. Сроки выкупа — ${plans.map((p) => weeks(p.weeks)).join(", ")}. Первоначальный взнос ${money(downPayment)} уже входит в стоимость.`,
+    `Да. Сроки выкупа — ${plans.map((p) => buyoutTerm(p.weeks)).join(", ")}. Для сравнения тарифов считаем месяц равным 30 дням. Точные даты указаны в графике платежей. Первоначальный взнос ${money(downPayment)} уже входит в стоимость.`,
   ],
   [
     "Где заряжать аккумулятор?",
@@ -392,7 +307,7 @@ const faq = [
   ],
   [
     "Где находится офис?",
-    "Москва, демонстрационная улица 5 корпус 1 строение 3",
+    `${content.city}, ${content.address}`,
   ],
   [
     "Возвращается ли залог?",

@@ -126,6 +126,11 @@ header .cta {
   align-items: center;
   padding: 35px var(--pad) 0;
 }
+.sceneFade {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(#000 83%, #000d 89%, #0003 97%, transparent);
+}
 .visual {
   position: absolute;
   right: -5%;
@@ -163,6 +168,21 @@ header .cta {
   gap: 16px;
   color: #c5c5c5;
   font-weight: 600;
+}
+.copy .eyebrow {
+  align-items: baseline;
+}
+.copy .eyebrow:before {
+  transform: translateY(-0.3em);
+  flex-shrink: 0;
+}
+.heroAddress {
+  display: block;
+  margin-top: 5px;
+  font-size: clamp(11px, 1vw, 15px);
+  line-height: 1.4;
+  text-transform: none;
+  letter-spacing: normal;
 }
 .eyebrow:before {
   content: "";
@@ -243,8 +263,7 @@ p {
   color: #111;
 }
 .split,
-.benefits,
-.statement {
+.benefits {
   padding: 9vw var(--pad);
 }
 .split {
@@ -280,16 +299,6 @@ dl > div {
 }
 dd {
   color: var(--muted);
-}
-.statement {
-  isolation: isolate;
-  position: relative;
-
-  min-height: 40vw;
-}
-.statement h2 {
-  max-width: 12ch;
-  font-size: 5.2vw;
 }
 article {
   border-top: 1px solid var(--line);
@@ -383,8 +392,7 @@ footer {
     max-width: 500px;
     margin: auto;
   }
-  h2,
-  .statement h2 {
+  h2 {
     font-size: clamp(46px, 9vw, 76px);
   }
   .counter {
@@ -467,8 +475,7 @@ footer {
   .base button {
     padding: 9px;
   }
-  .benefits,
-  .statement {
+  .benefits {
     padding-block: 65px;
   }
   article {
@@ -516,10 +523,6 @@ footer {
 .copy p {
   max-width: min(36vw, 37ch);
 }
-.statement p {
-  color: #eee;
-  max-width: 36ch;
-}
 article h3 {
   line-height: 1.12;
 }
@@ -538,10 +541,6 @@ article h3 {
   .eyebrow:before {
     width: 18px;
   }
-  .statement {
-    background-position: 66% center;
-  }
-  .statement h2,
   h2 {
     font-size: 10vw;
   }
@@ -611,25 +610,6 @@ dd {
 article svg {
   color: #ff994e;
 }
-.statement h2 {
-  line-height: 1.04;
-  text-wrap: balance;
-}
-@media (min-width: 741px) {
-  .statement p {
-    max-width: min(36ch, 40vw);
-  }
-}
-@media (max-width: 740px) {
-  .statement {
-    padding-top: 76vw;
-    padding-bottom: 45px;
-  }
-  .statement h2 {
-    max-width: 16ch;
-  }
-}
-
 body {
   background:
     radial-gradient(ellipse 75% 900px at 88% 8%, #55331838, transparent),
@@ -637,25 +617,4 @@ body {
     radial-gradient(ellipse 66% 960px at 94% 48%, #74402335, transparent),
     radial-gradient(ellipse 95% 900px at 20% 77%, #1a2e4866, transparent),
     #090a0d;
-}
-.statement::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(90deg, #090a0deb, #090a0d99 36%, transparent 70%),
-    url("/ride.webp") center 53% / cover;
-  mask-image: linear-gradient(transparent, #000 23%, #000 73%, transparent);
-}
-@media (max-width: 740px) {
-  .statement::before {
-    background: url("/ride.webp") 83% top/auto 91vw no-repeat;
-    mask-image: linear-gradient(
-      transparent,
-      #000 21vw,
-      #000 52vw,
-      transparent 90vw
-    );
-  }
 }

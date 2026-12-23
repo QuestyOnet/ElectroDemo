@@ -1,4 +1,4 @@
-.frame-0,
+﻿.frame-0,
 .frame-2 {
   --lx: 37.2%;
   --ly: 25.2%;
@@ -13,7 +13,7 @@
 }
 .headlight,
 .beam,
-.lensShade,
+.litLens,
 .cityLife,
 .cityLife span {
   position: absolute;
@@ -46,54 +46,47 @@
 .headlight[aria-pressed="false"] ~ :is(.lamp, .beam) {
   opacity: 0;
 }
-.lensShade,
 .cityLife,
 .beam {
   inset: 0;
   pointer-events: none;
 }
 
-/* Keep the projector visible while dimming the ring and its scattered light. */
-.lensShade {
-  backdrop-filter: brightness(0.24) saturate(0.72);
-  -webkit-backdrop-filter: brightness(0.24) saturate(0.72);
-  mask-image:
-    radial-gradient(
-      ellipse 3.55% 6.15% at 37.05% 25.1%,
-      #0006 38%,
-      #000 77%,
-      #000 93%,
-      transparent 113%
-    ),
-    radial-gradient(
-      ellipse 12% 6% at 31% 26%,
-      #000 16%,
-      #000b 41%,
-      transparent 84%
-    );
-  transition: opacity 0.32s;
-}
-.lensShade:after {
+/* The unlit crop spans (128,32) to (768,512) in the 1536 ? 1024 photo.
+   Keep the trees and housing stationary when switching the light. */
+.streetShade::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(
-      ellipse 3.55% 6.15% at 37.05% 25.1%,
-      transparent 70%,
-      #1d222945 80%,
-      transparent 96%
-    ),
-    radial-gradient(ellipse 9% 5% at 31% 26%, #090b10bc, transparent 90%);
+  left: 8.33333%;
+  top: 3.125%;
+  width: 41.66667%;
+  height: 46.875%;
+  background: url("./headlamp.webp") center / 100% 100% no-repeat;
+  filter: brightness(.83) saturate(.85);
+  mask-image:
+    radial-gradient(ellipse 36% 32% at 58% 47%, black 62%, transparent),
+    radial-gradient(ellipse 20% 11% at 66% 69%, transparent 44%, black);
+  mask-composite: intersect;
 }
-.headlight[aria-pressed="true"] + .lensShade {
+.litLens {
+  pointer-events: none;
+  inset: 0;
+  background: url("/hero.webp") center / cover no-repeat;
+  mask-image: radial-gradient(
+    ellipse 4.3% 7.3% at 37.05% 25.1%,
+    black 75%, transparent 100%
+  );
+  transition: opacity 0.32s;
+}
+.headlight[aria-pressed="false"] + .litLens {
   opacity: 0;
 }
 .beam {
   inset: 0;
   background: radial-gradient(
-    ellipse 17% 5% at 32% 26%,
-    #d1e5ff29,
+    ellipse 14% 6% at 34.4% 26%,
+    #e0ebff99,
+    #d1e5ff42 24%, #d1e5ff12 52%,
     transparent 90%
   );
   mix-blend-mode: screen;
@@ -186,33 +179,6 @@
   }
   100% {
     opacity: 0.25;
-  }
-}
-.passing {
-  inset: 0;
-  overflow: hidden;
-  mask-image:
-    radial-gradient(ellipse 20% 28% at 95% 78%, black 15%, transparent 85%),
-    radial-gradient(ellipse 24% 10% at 55% 95%, black, transparent),
-    radial-gradient(ellipse 10% 18% at 10% 78%, black, transparent);
-}
-.passing:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 17% 11% at 50% 77%, #ffdda681, transparent),
-    radial-gradient(ellipse 30% 4% at 50% 88%, #ffb87359, transparent);
-  animation: headlights 11s ease-in-out infinite;
-}
-@keyframes headlights {
-  0%,
-  8% {
-    transform: translateX(72%);
-  }
-  54%,
-  100% {
-    transform: translateX(-80%);
   }
 }
 .ripple {
@@ -335,9 +301,27 @@
 .post button[aria-pressed="true"] + div {
   opacity: 0;
 }
+#home h1 {
+  margin-top: .79em;
+}
+#home h1 span:first-child,
 #home h1 span:last-child {
   width: fit-content;
   position: relative;
+}
+#home h1 span:first-child {
+  isolation: isolate;
+}
+#home h1 span:first-child::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  right: .1em;
+  top: -.69em;
+  width: 1.09em;
+  aspect-ratio: 160 / 150;
+  background: url("./peek-rover.svg") center / contain no-repeat;
 }
 .ink {
   position: absolute;

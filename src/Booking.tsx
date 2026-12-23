@@ -9,17 +9,13 @@ export default function Booking({ t, offer: o }: { t: Copy; offer: Offer }) {
     [state, change] = useState("idle");
   useEffect(() => {
     change("idle");
-    set((previous) =>
-      previous.filter(
-        (name) => names.includes(name) || (name === "duration" && !o.choice),
-      ),
-    );
-  }, [o.bike, o.buy, o.id, o.date, o.term, o.months, o.choice]);
+    set((previous) => previous.filter((name) => names.includes(name)));
+  }, [o.bike, o.buy, o.id, o.date]);
   useEffect(() => {
     if (state !== "busy") return;
     const timer = window.setTimeout(() => change("done"), 700);
     return () => window.clearTimeout(timer);
-  }, [state, o.bike, o.buy, o.id, o.date, o.term, o.months, o.choice]);
+  }, [state, o.bike, o.buy, o.id, o.date]);
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (state !== "idle") return;
@@ -38,8 +34,6 @@ export default function Booking({ t, offer: o }: { t: Copy; offer: Offer }) {
             .valid),
     ].flatMap((bad, i) => (bad ? [names[i]] : []));
     if (o.date <= today()) invalid.unshift("start");
-    if (o.extended && !o.validMonths) invalid.unshift("months");
-    if (!o.choice) invalid.unshift("duration");
     set(invalid);
     if (invalid.length) {
       if (invalid[0] === "start")
@@ -93,6 +87,9 @@ export default function Booking({ t, offer: o }: { t: Copy; offer: Offer }) {
                   <input
                     {...props}
                     type={["text", "tel", "email"][i]}
+                    inputMode={i === 1 ? "tel" : i === 2 ? "email" : "text"}
+                    enterKeyHint="next"
+                    autoCapitalize={i === 0 ? "words" : "none"}
                     autoComplete={name}
                   />
                 )}

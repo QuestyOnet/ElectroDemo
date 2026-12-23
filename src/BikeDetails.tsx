@@ -43,6 +43,8 @@ const parts = [
 
 export default function BikeDetails({ alt }: { alt: string }) {
   const [index, select] = useState(-1);
+  const [preview, setPreview] = useState(-1);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const lastPin = useRef<HTMLButtonElement | null>(null);
   const close = useRef<HTMLButtonElement>(null);
   const part = parts[index];
@@ -129,6 +131,25 @@ export default function BikeDetails({ alt }: { alt: string }) {
     >
       <div
         className={settled && enhanced ? "inspection enhanced" : "inspection"}
+        onTouchStart={(e) => {
+          const point = e.touches[0];
+          swipe.current =
+            part && e.touches.length === 1
+              ? { x: point.clientX, y: point.clientY }
+              : null;
+        }}
+        onTouchCancel={() => {
+          swipe.current = null;
+        }}
+        onTouchEnd={(e) => {
+          const start = swipe.current;
+          swipe.current = null;
+          if (!part || !start) return;
+          const dx = e.changedTouches[0].clientX - start.x;
+          const dy = e.changedTouches[0].clientY - start.y;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5)
+            select((index + parts.length + (dx < 0 ? 1 : -1)) % parts.length);
+        }}
       >
         <div className="bikePhoto">
           {" "}
@@ -150,6 +171,15 @@ export default function BikeDetails({ alt }: { alt: string }) {
           />
           <canvas aria-hidden="true" ref={canvas} />
         </div>{" "}
+        {!part && parts[preview] && (
+          <div
+            className="partLight"
+            aria-hidden="true"
+            style={{
+              maskImage: `radial-gradient(ellipse ${preview === 1 ? "21% 10%" : "13% 14%"} at ${parts[preview].x}% ${parts[preview].y}%, black 47%, transparent)`,
+            }}
+          />
+        )}
         {parts.map(({ x, y, title }, i) => (
           <button
             type="button"
@@ -158,7 +188,16 @@ export default function BikeDetails({ alt }: { alt: string }) {
             style={{ left: x + "%", top: y + "%" }}
             hidden={!!part}
             aria-label={title + " крупным планом"}
+            onPointerEnter={(e) => {
+              if (e.pointerType === "mouse") setPreview(i);
+            }}
+            onPointerLeave={() => setPreview(-1)}
+            onFocus={(e) => {
+              if (e.currentTarget.matches(":focus-visible")) setPreview(i);
+            }}
+            onBlur={() => setPreview(-1)}
             onClick={(e) => {
+              setPreview(-1);
               lastPin.current = e.currentTarget;
               select(i);
             }}
@@ -189,7 +228,10 @@ export default function BikeDetails({ alt }: { alt: string }) {
           <ArrowLeft size={18} />
         </button>
         <span aria-live="polite">
-          {part ? part.title : "Нажмите на +, чтобы рассмотреть детали"}
+          {part
+            ? part.title
+            : (parts[preview]?.title ??
+              "Нажмите на +, чтобы рассмотреть детали")}
         </span>
         <button
           type="button"
@@ -199,7 +241,7 @@ export default function BikeDetails({ alt }: { alt: string }) {
           <ArrowRight size={18} />
         </button>
       </div>
-      <p aria-live="polite">{part?.text}</p>
+      <p aria-live="polite">{(part ?? parts[preview])?.text}</p>
     </figure>
   );
 }

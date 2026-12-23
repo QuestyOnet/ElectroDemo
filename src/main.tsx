@@ -1,6 +1,6 @@
 import { useOffer, Extras, FAQ } from "./Offer";
 import { Book, Hero, reveal } from "./Hero";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { motion, MotionConfig, AnimatePresence } from "motion/react";
 import {
@@ -13,17 +13,10 @@ import {
   Layers,
   Clock,
 } from "lucide-react";
-import {
-  brand,
-  model,
-  content,
-  links,
-  models,
-  specs,
-  type Copy,
-} from "./content";
+import { brand, content, links, models, specs, type Copy } from "./content";
 import BikeDetails from "./BikeDetails";
 import Booking from "./Booking";
+import Collection from "./Collection";
 import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/600.css";
 import "@fontsource/onest/500.css";
@@ -31,6 +24,7 @@ import "./style.css";
 import "./city.css";
 import "./glass.css";
 import "./lights.css";
+import "./mobile.css";
 
 function Logo() {
   return (
@@ -40,6 +34,7 @@ function Logo() {
   );
 }
 function Header({ t }: { t: Copy }) {
+  const header = useRef<HTMLElement>(null);
   const [open, toggle] = useState(false),
     [active, mark] = useState(""),
     [dark, shade] = useState(false);
@@ -66,6 +61,20 @@ function Header({ t }: { t: Copy }) {
       window.removeEventListener("keydown", close);
     };
   }, []);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => {
+      if (!header.current?.contains(e.target as Node)) toggle(false);
+    };
+    const desktop = matchMedia("(min-width: 851px)");
+    const dismiss = () => toggle(false);
+    desktop.addEventListener("change", dismiss);
+    document.addEventListener("pointerdown", outside);
+    return () => {
+      desktop.removeEventListener("change", dismiss);
+      document.removeEventListener("pointerdown", outside);
+    };
+  }, [open]);
   const items = links.map((id, i) => (
     <a
       key={id}
@@ -77,6 +86,7 @@ function Header({ t }: { t: Copy }) {
   ));
   return (
     <header
+      ref={header}
       className={dark || open ? "dark" : ""}
       onClick={(e) => {
         if ((e.target as Element).closest("a, .social")) toggle(false);
@@ -92,6 +102,7 @@ function Header({ t }: { t: Copy }) {
           className="menu"
           aria-label={t.menu}
           aria-expanded={open}
+          aria-controls={open ? "mobile-navigation" : undefined}
           onClick={() => toggle(!open)}
         >
           {open ? <X /> : <Menu />}
@@ -101,11 +112,14 @@ function Header({ t }: { t: Copy }) {
         {open && (
           <motion.nav
             className="drawer"
+            id="mobile-navigation"
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
           >
-            {items}
+            {items.slice(0, 2)}
+            <a href="#collection">{content.address}</a>
+            {items.slice(2)}
           </motion.nav>
         )}
       </AnimatePresence>
@@ -127,8 +141,7 @@ function Showcase({
 }) {
   return (
     <motion.section {...appear} id="bikes" className="split">
-      <BikeDetails key={offer.bike} alt={model + " — " + t.photo} />
-      <div>
+      <div className="modelIntro">
         <div className="eyebrow">{t.nav[0]}</div>
         <h2>Выберите модель</h2>
         <div className="models" role="group" aria-label="Выберите модель">
@@ -142,6 +155,9 @@ function Showcase({
             </button>
           ))}
         </div>
+      </div>
+      <BikeDetails key={offer.bike} alt={offer.bike + " — " + t.photo} />
+      <div className="modelInfo">
         <p>{t.description}</p>
         <div className="specs">
           <h3>{offer.bike}</h3>
@@ -166,13 +182,8 @@ function Showcase({
 function About({ t }: { t: Copy }) {
   return (
     <section id="about">
-      <motion.div {...appear} className="statement">
-        <div className="eyebrow">{t.nav[2]} · Ночная смена</div>
-        <h2>{t.about}</h2>
-        <p>{t.mission}</p>
-      </motion.div>
       <div className="benefits">
-        <h3 className="eyebrow">{t.why}</h3>
+        <h2 className="eyebrow">{t.why}</h2>
         <div className="grid md:grid-cols-2 gap-10">
           {[Compass, Layers, Bike, Clock].map((Icon, i) => (
             <motion.article {...appear} key={i}>
@@ -196,6 +207,7 @@ function App() {
         <Hero t={t} />
         <Showcase t={t} offer={offer} />
         <Booking t={t} offer={offer} />
+        <Collection />
         <About t={t} />
         <FAQ />
       </main>

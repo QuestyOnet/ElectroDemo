@@ -8,6 +8,8 @@ import {
 } from "motion/react";
 import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 import { model, photos, rental, type Copy } from "./content";
+import Street from "./Street";
+import NightDetails from "./NightDetails";
 export function Book({ t }: { t: Copy }) {
   return (
     <a className="cta" href="#rates">
@@ -173,6 +175,7 @@ export function Hero({ t }: { t: Copy }) {
   }, []);
   const [lights, setLights] = useState([true, true]);
   const [lit, setLit] = useState(true);
+  const [flashes, setFlashes] = useState(0);
   const touch = useRef<[number, number] | null>(null);
   function step(direction: number) {
     select((current) => (current + photos.length + direction) % photos.length);
@@ -182,88 +185,94 @@ export function Hero({ t }: { t: Copy }) {
     reduce = useReducedMotion();
   return (
     <section id="home">
-      <motion.div
-        onTouchStart={(e) => {
-          touch.current =
-            e.touches.length === 1
-              ? [e.touches[0].clientX, e.touches[0].clientY]
-              : null;
-        }}
-        onTouchCancel={() => {
-          touch.current = null;
-        }}
-        onTouchEnd={(e) => {
-          if (!touch.current) return;
-          const x = e.changedTouches[0].clientX - touch.current[0],
-            y = e.changedTouches[0].clientY - touch.current[1];
-          touch.current = null;
-          if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y) * 1.5) {
-            step(x < 0 ? 1 : -1);
-          }
-        }}
-        className="visual"
-        style={{ y: reduce ? 0 : y }}
-      >
-        <AnimatePresence>
-          <motion.div
-            className={"frame frame-" + index}
-            key={index}
-            initial={reduce ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduce ? 0 : 0.55 }}
-          >
-            <ScenePhoto src={photos[index]} alt={t.alt[index]} />
-            <Stars index={index} />
-            {index === 0 && (
-              <>
-                <span aria-hidden="true" className="streetShade" />
-                <RunningDog />
-                <a
-                  href="#rates"
-                  className="seatLink"
-                  aria-label="Выбрать тариф"
-                />
-              </>
-            )}
-            {lights.map((on, i) => (
-              <div className={"post post" + i} key={i}>
-                <button
-                  type="button"
-                  aria-label={i ? "Средний фонарь" : "Ближний фонарь"}
-                  aria-pressed={on}
-                  title={on ? "Выключить фонарь" : "Включить фонарь"}
-                  onClick={() =>
-                    setLights((prev) => prev.map((v, j) => (j === i ? !v : v)))
-                  }
-                />
-                <div aria-hidden="true" />
-              </div>
-            ))}
-            {index === 0 && (
-              <>
-                <div aria-hidden="true" className="cityLife">
-                  <span className="towerDot" />
-                  <span className="windowLight" />
-                  <span className="passing" />
-                  <span className="ripple" />
+      <div className="sceneFade">
+        <motion.div
+          onTouchStart={(e) => {
+            touch.current =
+              e.touches.length === 1
+                ? [e.touches[0].clientX, e.touches[0].clientY]
+                : null;
+          }}
+          onTouchCancel={() => {
+            touch.current = null;
+          }}
+          onTouchEnd={(e) => {
+            if (!touch.current) return;
+            const x = e.changedTouches[0].clientX - touch.current[0],
+              y = e.changedTouches[0].clientY - touch.current[1];
+            touch.current = null;
+            if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y) * 1.5) {
+              step(x < 0 ? 1 : -1);
+            }
+          }}
+          className="visual"
+          style={{ y: reduce ? 0 : y }}
+        >
+          <AnimatePresence>
+            <motion.div
+              className={"frame frame-" + index}
+              key={index}
+              initial={reduce ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduce ? 0 : 0.55 }}
+            >
+              <ScenePhoto src={photos[index]} alt={t.alt[index]} />
+              <Stars index={index} />
+              {index === 0 && (
+                <>
+                  <span aria-hidden="true" className="streetShade" />
+                  <Street flashes={lit ? flashes : 0} />
+                  <RunningDog />
+                  <a
+                    href="#rates"
+                    className="seatLink"
+                    aria-label="Выбрать тариф"
+                  />
+                </>
+              )}
+              {lights.map((on, i) => (
+                <div className={"post post" + i} key={i}>
+                  <button
+                    type="button"
+                    aria-label={i ? "Средний фонарь" : "Ближний фонарь"}
+                    aria-pressed={on}
+                    title={on ? "Выключить фонарь" : "Включить фонарь"}
+                    onClick={() =>
+                      setLights((prev) => prev.map((v, j) => (j === i ? !v : v)))
+                    }
+                  />
+                  <div aria-hidden="true" />
                 </div>
-                <button
-                  className="headlight"
-                  type="button"
-                  aria-label="Фара"
-                  aria-pressed={lit}
-                  title={lit ? "Выключить фару" : "Включить фару"}
-                  onClick={() => setLit((v) => !v)}
-                />
-                <div aria-hidden="true" className="lensShade" />
-                <span className="lamp" aria-hidden="true" />
-                <span className="beam" aria-hidden="true" />
-              </>
-            )}
-          </motion.div>
-        </AnimatePresence>
-      </motion.div>
+              ))}
+              {index === 0 && (
+                <>
+                  <div aria-hidden="true" className="cityLife">
+                    <span className="towerDot" />
+                    <span className="windowLight" />
+                    <span className="ripple" />
+                  </div>
+                  <button
+                    className="headlight"
+                    type="button"
+                    aria-label="Фара"
+                    aria-pressed={lit}
+                    title={lit ? "Выключить фару" : "Включить фару"}
+                    onClick={() => {
+                      if (!lit) setFlashes(n => n + 1);
+                      setLit(v => !v);
+                    }}
+                  />
+                  <div aria-hidden="true" className="litLens" />
+                  <span className="lamp" aria-hidden="true" />
+                  <span className="beam" aria-hidden="true" />
+                  <NightDetails lights={lights} lit={lit} />
+                </>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </motion.div>
+      </div>
       <motion.div
         className="copy"
         initial={reduce ? false : "hidden"}
@@ -271,7 +280,10 @@ export function Hero({ t }: { t: Copy }) {
         transition={{ staggerChildren: 0.12 }}
       >
         <motion.div variants={reveal} className="eyebrow">
-          {t.tag} • {t.city}
+          <span>
+            {t.tag} • {t.city}
+          <a className="heroAddress" href="#collection">{t.address}</a>
+          </span>
         </motion.div>
         <h1>
           {t.headline.map((line) => (

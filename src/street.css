@@ -1,0 +1,218 @@
+.streetMotion,
+.streetMotion * {
+  position: absolute;
+  pointer-events: none;
+}
+.streetMotion {
+  inset: 0;
+  container-type: inline-size;
+}
+.sidewalk {
+  inset: 0;
+  clip-path: polygon(
+    81.9% 20%,
+    100% 20%,
+    100% 72%,
+    85% 72%,
+    83.6% 60%,
+    81% 54.5%,
+    75% 54%,
+    74% 51%,
+    81.7% 47%
+  );
+}
+.rover {
+  width: 6.2%;
+  left: 74%;
+  top: 41.6%;
+  transform-origin: 0 69.3%;
+  filter: brightness(.84) blur(0.32px);
+  animation: delivery 16s linear infinite;
+}
+@keyframes delivery {
+  0%,
+  5% {
+    transform: translate(0, -5%) scale(0.66);
+  }
+  25% { transform: translate(184%, 0) scale(.81); animation-timing-function: ease-out; }
+  29%, 36% { transform: translate(197%, 0) scale(.82); }
+  36% { animation-timing-function: ease-in; }
+  43% { transform: translate(225%, 1%) scale(.85); }
+  69%,
+  100% {
+    transform: translate(440%, 5%) scale(1.02);
+  }
+}
+.roverFlag {
+  transform-origin: 22px 74px;
+  animation: flagSway 1.6s ease-in-out infinite alternate;
+}
+@keyframes flagSway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+.canopy {
+  left: 75%;
+  top: 11%;
+  width: 11%;
+  height: 13%;
+  transform: rotate(-22deg);
+}
+.canopy i {
+  width: 6%;
+  height: 3.8%;
+  border-radius: 100% 0;
+  background: #ffad44;
+  box-shadow:
+    0.48cqw 0.38cqw #a35416,
+    -0.25cqw 0.6cqw #e79630;
+  transform-origin: -60% 100%;
+  animation: softWind 4.8s ease-in-out infinite;
+  opacity: 0.22;
+}
+@keyframes softWind {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+    opacity: 0.2;
+  }
+  37% {
+    transform: rotate(18deg) translateX(0.18cqw);
+    opacity: 0.63;
+  }
+  60% {
+    transform: rotate(2deg);
+    opacity: 0.28;
+  }
+  74% {
+    transform: rotate(9deg);
+    opacity: 0.42;
+  }
+}
+.rainRing {
+  width: 3%;
+  aspect-ratio: 4.7;
+  border: 1px solid #ffe6bc;
+  border-radius: 50%;
+  opacity: 0;
+  animation: rainHit 10.7s ease-out infinite;
+}
+.rainRing::before {
+  content: "";
+  position: absolute;
+  inset: 20%;
+  border: 1px solid #fff9;
+  border-radius: 50%;
+}
+@keyframes rainHit {
+  0% {
+    transform: scale(0.12);
+    opacity: 0;
+  }
+  1% {
+    opacity: 0.78;
+  }
+  7%,
+  100% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .streetMotion {
+    display: none;
+  }
+}
+.alley {
+  inset: 0;
+  clip-path: polygon(0 45%, 29% 45%, 24% 57.5%, 19% 63%, 16% 75%, 16% 100%, 0 100%);
+}
+.alleyCat {
+  width: 7%;
+  overflow: visible;
+  left: 21%;
+  top: 57%;
+  transform-origin: 50% 93%;
+  animation: catWalk 16s linear infinite;
+}
+@keyframes catWalk {
+  0% { transform: translate(0,0) scale(.66); }
+  25%, 44% { transform: translate(-167%, 126%) scale(.91); }
+  75%, 100% { transform: translate(-430%, 335%) scale(1.33); }
+}
+.catTail, .catFace, .catEyes {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: catSway 1.4s ease-in-out infinite alternate;
+}
+.catFace { transform-origin: bottom center; animation: catLook 16s ease infinite; }
+.catEyes { transform-origin: center; animation: catBlink 16s linear infinite; }
+@keyframes catSway { to { transform: rotate(17deg); } }
+@keyframes catLook {
+  0%, 24%, 44%, 100% { transform: translateX(-3px) scaleX(.8); }
+  28%, 35% { transform: translateX(6px) rotate(12deg); }
+  41% { transform: translateX(-2px) rotate(-8deg); }
+}
+@keyframes catBlink { 33%, 35% { transform: scaleY(1); } 34% { transform: scaleY(.05); } }
+.wetPaw {
+  width: .87%;
+  fill: #ffce95;
+  transform: rotate(-110deg) scaleX(.68);
+  opacity: 0;
+  animation: evaporate 16s linear infinite;
+}
+@keyframes evaporate {
+  1%, 5% { opacity: .43; }
+  24% { opacity: 0; }
+}
+.catBack, .catEar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.catBack { animation: arch 16s infinite; }
+@keyframes arch {
+  25%, 43% { transform: none; }
+  29%, 37% { transform: scaleY(1.34); }
+}
+.alley[data-squint="true"] .catEyes {
+  animation: catBlink 16s linear infinite, squint 1.65s;
+}
+@keyframes squint {
+  8%, 52% { transform: scaleY(.15); }
+  70% { transform: scaleY(.6); }
+}
+.catEar { --turn: -32deg; }
+.rightEar { --turn: 32deg; }
+.alley[data-squint="true"] .catEar { animation: prick .95s; }
+@keyframes prick {
+  18% { transform: rotate(var(--turn)); }
+  50%, 76% { transform: scaleY(1.35); }
+}
+.alley[data-twitch="true"] .catTail { animation: twitch .72s, catSway 1.4s .72s ease-in-out infinite alternate; }
+@keyframes twitch {
+  22%, 62% { transform: rotate(38deg); }
+  44%, 83% { transform: rotate(-12deg); }
+}
+.roverFlash { animation: doubleFlash 16s infinite; }
+@keyframes doubleFlash {
+  29%, 31%, 33%, 35% { opacity: .35; filter: none; }
+  30%, 34% { opacity: 1; filter: brightness(2) drop-shadow(0 0 7px #fff5bb); }
+}
+.paw { --stride: 27deg; animation: catStep 16s ease-in-out infinite; }
+.paw.opposite { --stride: -27deg; }
+@keyframes catStep {
+  0%, 25%, 44%, 75% { transform: none; }
+  1.25%,6.25%,11.25%,16.25%,21.25%,45%,50%,55%,60%,65%,70% {
+    transform: translateY(-2px) rotate(var(--stride));
+  }
+  3.75%,8.75%,13.75%,18.75%,23.75%,47.5%,52.5%,57.5%,62.5%,67.5%,72.5% {
+    transform: rotate(calc(-1 * var(--stride)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alleyCat { transform: translate(-167%, 126%) scale(.91); }
+}

@@ -1,0 +1,99 @@
+.heroAddress:hover {
+  color: #ffb47c;
+}
+#collection {
+  padding: 5vw var(--pad) 9vw;
+  display: grid;
+  grid-template-columns: 1fr 1.18fr;
+  gap: 5vw;
+  align-items: center;
+}
+#collection h2 {
+  margin: 0 0 32px;
+  max-width: 12ch;
+  line-height: 1.04;
+}
+#collection ol {
+  counter-reset: step;
+}
+#collection li {
+  display: flex;
+  align-items: baseline;
+  padding: 18px 0;
+  border-top: 1px solid #ffffff24;
+  font-size: clamp(16px, 1.3vw, 23px);
+  counter-increment: step;
+}
+#collection li::before {
+  content: counter(step, decimal-leading-zero);
+  margin-right: 1.5em;
+  color: #ffac6a;
+  font: 500 0.9em Onest;
+}
+#collection li a {
+  display: inline;
+  color: #ffb47c;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.collectionMap {
+  overflow: hidden;
+  background: #17191e;
+  border-radius: 22px;
+  border: 1px solid #ffffff20;
+}
+.collectionMap > svg {
+  width: 100%;
+  display: block;
+}
+.collectionMap text {
+  paint-order: stroke;
+  stroke: #17191e;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.collectionMap text:last-child {
+  stroke: #233f54;
+}
+.collectionInfo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: clamp(18px, 2vw, 36px);
+  background: #121317;
+}
+.collectionInfo small {
+  color: #b4b4ba;
+}
+.collectionInfo strong {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+}
+.collectionInfo strong svg {
+  color: #ff994e;
+}
+.collectionInfo a {
+  border-radius: 13px;
+  background: #ff994e;
+  color: #100d0b;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 14px 18px;
+}
+.collectionInfo a:hover {
+  background: #ffc395;
+}
+@media (max-width: 850px) {
+  #collection {
+    grid-template-columns: 1fr;
+    padding-block: 60px;
+    gap: 24px;
+  }
+  .collectionMap > svg text {
+    font-size: 18px;
+  }
+}

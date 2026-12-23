@@ -18,6 +18,16 @@
   display: block;
   transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.25, 1);
 }
+.partLight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("/bike.webp") center / contain no-repeat;
+  filter: brightness(1.7) saturate(1.25) drop-shadow(0 0 7px #ff983d99);
+}
+.inspection:has(.partPin[hidden]) {
+  touch-action: pan-y pinch-zoom;
+}
 .bikeDetails button {
   display: grid;
   place-items: center;
@@ -41,36 +51,23 @@
   display: none;
 }
 .partPin svg {
-  width: clamp(34px, 3vw, 40px);
-  height: clamp(34px, 3vw, 40px);
-  padding: 7px;
-  border: 1px solid #ffffff50;
-  border-top-color: #ffffff78;
-  border-radius: 12px;
-  background: linear-gradient(145deg, #ffffff12, transparent 58%), #16171add;
-  backdrop-filter: blur(10px);
-  color: #ffac6a;
-  box-shadow:
-    inset 0 1px 1px #ffffff12,
-    0 3px 12px #0008;
+  width: clamp(32px, 3vw, 40px);
+  height: clamp(32px, 3vw, 40px);
+  stroke-width: 3;
+  color: #ffad52;
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 1px 3px #000);
   transition:
     transform 0.2s,
-    color 0.2s,
-    background-color 0.2s,
-    border-color 0.2s;
+    color 0.2s;
 }
 .partPin:focus-visible svg,
 .partPin:active svg {
-  color: #201106;
-  background-color: #ff994e;
-  border-color: #ffaf73;
+  color: white;
 }
 @media (hover: hover) {
   .partPin:hover svg {
     transform: translateY(-2px);
-    color: #201106;
-    background-color: #ff994e;
-    border-color: #ffaf73;
+    color: white;
   }
 }
 .bikeDetails .partPin:active svg {
