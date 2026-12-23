@@ -1,0 +1,148 @@
+import { Summary, Pricing, today, type Offer } from "./Offer";
+import { useEffect, useState, type FormEvent } from "react";
+import { motion } from "motion/react";
+import { LoaderCircle, ArrowUpRight, Check } from "lucide-react";
+import { type Copy } from "./content";
+const names = ["name", "tel", "email", "comments"];
+export default function Booking({ t, offer: o }: { t: Copy; offer: Offer }) {
+  const [errors, set] = useState<string[]>([]),
+    [state, change] = useState("idle");
+  useEffect(() => {
+    change("idle");
+    set((previous) =>
+      previous.filter(
+        (name) => names.includes(name) || (name === "duration" && !o.choice),
+      ),
+    );
+  }, [o.bike, o.buy, o.id, o.date, o.term, o.months, o.choice]);
+  useEffect(() => {
+    if (state !== "busy") return;
+    const timer = window.setTimeout(() => change("done"), 700);
+    return () => window.clearTimeout(timer);
+  }, [state, o.bike, o.buy, o.id, o.date, o.term, o.months, o.choice]);
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (state !== "idle") return;
+    const form = e.currentTarget,
+      data = new FormData(form);
+    const [name, phone, email] = names.map((n) =>
+      String(data.get(n) ?? "").trim(),
+    );
+    const invalid = [
+      !/^\p{L}[\p{L}’'.-]*(?:\s+\p{L}[\p{L}’'.-]*)+$/u.test(name),
+      !/^\+?[\d() -]+$/.test(phone) ||
+        !/^\d{10,15}$/.test(phone.replace(/\D/g, "")),
+      email !== "" &&
+        (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email) ||
+          !(form.elements.namedItem("email") as HTMLInputElement).validity
+            .valid),
+    ].flatMap((bad, i) => (bad ? [names[i]] : []));
+    if (o.date <= today()) invalid.unshift("start");
+    if (o.extended && !o.validMonths) invalid.unshift("months");
+    if (!o.choice) invalid.unshift("duration");
+    set(invalid);
+    if (invalid.length) {
+      if (invalid[0] === "start")
+        form.querySelector<HTMLButtonElement>(".pickup button")?.focus();
+      else (form.elements.namedItem(invalid[0]) as HTMLElement).focus();
+      return;
+    }
+    change("busy");
+  }
+  return (
+    <form id="rates" className="split" noValidate onSubmit={submit}>
+      <Pricing offer={o} errors={errors} />
+      <div className="bill">
+        <p className="selectedBike">{o.bike}</p>
+        <h3>{o.buy ? o.plan.name : "Аренда"}</h3>
+        <Summary o={o} />
+      </div>
+      <div id="contacts">
+        <svg
+          className="brushTrail"
+          viewBox="0 0 640 86"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M637 5C516 18 452 13 323 16S71 11 22 33Q-9 50 42 69Q6 48 32 40C92 20 237 29 326 23S548 22 637 5Z" />
+          <path
+            opacity=".6"
+            d="M619 13Q509 26 310 26T33 39Q68 25 269 24T619 13M491 11Q245 13 185 15Q232 9 491 11"
+          />
+          <path d="M21 62Q41 66 44 69L35 51Q38 49 51 71Q51 76 46 75Q18 67 21 62" />
+        </svg>
+        <h3>Оставить контакты</h3>
+        <p>{t.demo}</p>
+        <fieldset disabled={state !== "idle"} className="contactFields">
+          {names.map((name, i) => {
+            const bad = errors.includes(name);
+            const props = {
+              name,
+              id: name,
+              required: i < 2,
+              "aria-invalid": bad,
+              "aria-describedby": bad ? name + "Error" : undefined,
+              onChange: () => set(errors.filter((x) => x !== name)),
+            };
+            return (
+              <div key={name}>
+                <label htmlFor={name}>{t.fields[i]}</label>
+                {i === 3 ? (
+                  <textarea {...props} rows={2} />
+                ) : (
+                  <input
+                    {...props}
+                    type={["text", "tel", "email"][i]}
+                    autoComplete={name}
+                  />
+                )}
+                {bad && (
+                  <motion.small
+                    id={name + "Error"}
+                    role="alert"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                  >
+                    {t.errors[i]}
+                  </motion.small>
+                )}
+              </div>
+            );
+          })}
+        </fieldset>
+
+        <div role="status">
+          {state === "done" && (
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex gap-2"
+            >
+              <Check />
+              {t.done}
+            </motion.p>
+          )}
+        </div>
+        {state === "done" ? (
+          <button type="button" className="cta" onClick={() => change("idle")}>
+            {t.edit}
+          </button>
+        ) : (
+          <button className="cta" disabled={state === "busy"}>
+            {state === "busy" ? (
+              <>
+                {t.busy}
+                <LoaderCircle className="motion-safe:animate-spin" />
+              </>
+            ) : (
+              <>
+                {t.submit}
+                <ArrowUpRight size={18} />
+              </>
+            )}
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}

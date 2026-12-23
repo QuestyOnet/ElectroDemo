@@ -1,0 +1,687 @@
+header,
+header.dark {
+  background: none;
+  inset: 14px var(--pad) auto;
+}
+.bar,
+.drawer,
+.social > div,
+.gallery,
+#home .actions a,
+header .cta,
+.bar .menu,
+.bar .social > button {
+  --surface: #18191b;
+  background:
+    linear-gradient(150deg, #ffffff12, transparent 58%), var(--surface);
+  border: 1px solid #ffffff29;
+  border-top-color: #ffffff4d;
+  box-shadow:
+    inset 0 1px 1px #ffffff0d,
+    inset 0 -2px 3px #0003,
+    0 6px 20px #0002;
+  border-radius: 16px;
+  color: #fafafa;
+}
+@supports (
+  (backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))
+) {
+  .bar,
+  .drawer,
+  .social > div,
+  .gallery,
+  #home .actions a,
+  header .cta,
+  .bar .menu,
+  .bar .social > button {
+    --surface: rgba(22, 23, 26, 0.64);
+    backdrop-filter: blur(18px) saturate(135%);
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
+  }
+}
+.bar {
+  height: 68px;
+  margin: 0;
+  padding: 0 12px 0 24px;
+  gap: 14px;
+  transition: background 0.3s;
+}
+.dark .bar,
+.bar .social > div,
+.drawer {
+  --surface: #101113eb;
+}
+.bar .logo {
+  font-size: 24px;
+}
+.bar .cta {
+  height: 44px;
+  border-radius: 12px;
+}
+.bar .cta svg,
+#home .actions .cta svg,
+.bar nav [aria-current] {
+  color: #ffac6a;
+}
+.bar .social {
+  position: relative;
+  inset: auto;
+}
+.bar .social > button,
+.bar .menu {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+.bar .social > div {
+  top: 58px;
+  bottom: auto;
+  z-index: 2;
+}
+.bar .social svg,
+.menu svg {
+  width: 20px;
+  margin: auto;
+}
+.bar .social > div svg {
+  margin: 0;
+}
+.shortBook {
+  display: none;
+}
+.drawer {
+  margin: 8px 0 0;
+  padding: 20px 24px;
+  max-height: calc(100dvh - 100px);
+  overflow: auto;
+}
+.drawer a {
+  min-height: 44px;
+}
+.drawer {
+  gap: 6px;
+}
+.actions {
+  gap: 12px;
+}
+#home .actions a,
+.bar button,
+.bar .cta,
+.gallery button {
+  transition:
+    transform 0.18s ease,
+    background-color 0.22s,
+    border-color 0.22s,
+    box-shadow 0.22s;
+}
+#home .actions a {
+  height: 58px;
+  position: relative;
+  overflow: hidden;
+  padding: 0 19px;
+  justify-content: space-between;
+  font:
+    500 15px Onest,
+    sans-serif;
+  gap: 18px;
+  white-space: nowrap;
+}
+#home .actions a,
+.bar .cta {
+  background: var(--surface);
+  border-color: #ffffff30;
+  box-shadow: 0 4px 12px #0002;
+}
+#home .actions .cta,
+.bar .cta {
+  background: #242527e6;
+  border-color: #ffffff40;
+}
+#home .actions .cta {
+  font-size: 16px;
+}
+#home .actions a svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+@media (hover: hover) {
+  #home .actions a:hover,
+  .bar button:hover,
+  .bar .cta:hover,
+  .gallery button:hover {
+    border-color: #ffffff75;
+    transform: translateY(-2px);
+  }
+}
+
+#home .actions a:active,
+.bar button:active,
+.bar .cta:active,
+.gallery button:active {
+  transform: scale(0.97);
+  box-shadow: inset 0 3px 8px #0007;
+}
+#home .base {
+  padding: 0;
+}
+.gallery {
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  gap: 6px;
+  margin-left: auto;
+}
+.gallery button:first-of-type {
+  order: -1;
+}
+.base .gallery button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: white;
+  padding: 0;
+}
+.base .gallery button:is(:hover, :focus-visible, :active) {
+  background: transparent;
+  color: #ffac6a;
+}
+.gallery .counter {
+  margin: 0;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #eee;
+}
+.gallery .counter div {
+  width: 76px;
+  height: 2px;
+  background: #ffffff30;
+}
+.gallery .counter span {
+  background: #c5c6c8;
+  transition: transform 0.4s ease;
+}
+@media (min-width: 1051px) and (max-width: 1220px) {
+  #home .actions a {
+    padding: 0 13px;
+    gap: 9px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 1050px) {
+  #home .actions a {
+    width: 235px;
+  }
+  .bar nav {
+    gap: 1.6vw;
+  }
+}
+@media (max-width: 850px) {
+  header {
+    top: 10px;
+  }
+  .bar {
+    height: 62px;
+    padding: 0 8px 0 17px;
+    gap: 7px;
+  }
+  .bar .logo {
+    font-size: 21px;
+  }
+  .bar .social > div {
+    right: -50px;
+    top: 56px;
+  }
+}
+@media (max-width: 740px) {
+  #home {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 101px var(--pad) 28px;
+  }
+  #home .visual {
+    top: calc(142px + 36vw);
+  }
+  #home .base {
+    position: relative;
+    inset: auto;
+    margin-top: 71vw;
+    order: 1;
+  }
+  .gallery {
+    margin: auto;
+  }
+  .copy p {
+    order: 2;
+    margin-top: 20px;
+    max-width: 100%;
+    text-align: center;
+    text-wrap: balance;
+  }
+  #home .actions {
+    order: 3;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  #home .actions a {
+    width: 100%;
+    padding: 0 20px;
+  }
+  #home .actions a + a {
+    height: 56px;
+  }
+}
+
+.gallery,
+.bar .menu,
+.bar .social > button {
+  background: #16171aeb;
+  border-color: #ffffff30;
+  box-shadow: none;
+}
+.gallery {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+#bikes .cta,
+#rates .cta,
+#contacts .cta,
+.pickup button,
+.plan,
+.social > div button,
+main summary {
+  background: #18191b;
+  border: 1px solid #ffffff30;
+  color: #fafafa;
+  border-radius: 15px;
+  box-shadow: 0 4px 12px #0002;
+  min-height: 46px;
+  padding: 12px 16px;
+  font:
+    500 15px/1.35 Onest,
+    sans-serif;
+  transition:
+    transform 0.18s,
+    border-color 0.2s,
+    background-color 0.2s;
+}
+@supports (backdrop-filter: blur(16px)) {
+  :is(.pickup, .social > div) button,
+  .plan,
+  main summary {
+    background: #17181bba;
+    backdrop-filter: blur(16px);
+  }
+}
+#bikes .cta,
+#rates .cta,
+#contacts .cta {
+  background: #242527e6;
+  border-color: #ffffff40;
+  backdrop-filter: blur(18px);
+  font-size: 16px;
+  justify-content: space-between;
+  min-height: 56px;
+  padding-inline: 20px;
+}
+
+.cta svg,
+.social > div button svg {
+  color: #ffac6a;
+}
+
+.plan,
+.social > div button {
+  margin-bottom: 8px;
+}
+.pickup button[aria-pressed="true"],
+.plan[aria-pressed="true"] {
+  background: #302721de;
+  color: #ffbc85;
+  border-color: #ffae7299;
+}
+main details {
+  margin: 12px 0;
+  border: none;
+}
+main summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+main summary::-webkit-details-marker {
+  display: none;
+}
+main summary:after {
+  content: "+";
+  font: 400 22px Onest;
+  color: #ffac6a;
+}
+main details[open] summary:after {
+  content: "−";
+}
+main details[open] summary {
+  margin-bottom: 16px;
+}
+#bikes details {
+  margin: 24px 0;
+}
+#bikes .cta:hover,
+#rates .cta:hover,
+#contacts .cta:hover,
+main summary:hover,
+.pickup button:hover,
+.plan:hover {
+  border-color: #ffffff80;
+}
+#bikes .cta:active,
+#rates .cta:active,
+#contacts .cta:active,
+main summary:active,
+.pickup button:active,
+.plan:active {
+  transform: scale(0.97);
+}
+.seatLink {
+  position: absolute;
+  left: 61%;
+  top: 39.5%;
+  width: 21%;
+  height: 9%;
+  min-height: 44px;
+  translate: -50% -50%;
+  justify-content: center;
+  z-index: 2;
+  border-radius: 14px;
+}
+@media (max-width: 740px) {
+  #bikes .cta,
+  #contacts .cta,
+  #rates .cta {
+    width: 100%;
+    font-size: 15px;
+    padding-inline: 15px;
+  }
+  .pickup button {
+    font-size: 13px;
+    padding: 10px 5px;
+  }
+  .plan {
+    font-size: 14px;
+  }
+}
+
+.seatLink:focus-visible {
+  outline: 2px solid #ffab66;
+  outline-offset: 3px;
+}
+.models {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+.models button {
+  flex: 1;
+  padding: 12px 4px;
+  min-height: 48px;
+  font-size: clamp(12px, 1vw, 16px);
+  border: 1px solid #ffffff29;
+  background: #18191b;
+  border-radius: 12px;
+}
+.models button[aria-pressed="true"] {
+  background: #302721;
+  color: #ffbc85;
+  border-color: #ffae72;
+}
+#bikes h2 {
+  font-size: clamp(32px, 3.8vw, 68px);
+}
+.specs {
+  margin: 26px 0;
+}
+.specs h3 {
+  font: 500 24px Onest;
+  margin-bottom: 16px;
+}
+.specs dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.specs dl div {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  background: linear-gradient(130deg, #202123, #181818);
+  border: 1px solid #ffffff14;
+  border-radius: 14px;
+  padding: 14px;
+}
+.specs dl div:first-child {
+  grid-column: span 2;
+}
+.specs dt {
+  color: #bcbcbc;
+  font-size: 12px;
+}
+.specs dd {
+  color: white;
+  font: 500 clamp(18px, 1.5vw, 32px) Onest;
+}
+.specs dl div:first-child dd {
+  color: #ffae72;
+}
+.specs p,
+.selectedBike {
+  font-size: 13px;
+  margin: 14px 0;
+}
+.specs a {
+  text-decoration: underline;
+}
+.dogPath {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Visible roadway at the fork and the rear shock, in hero image coordinates. */
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    86% 100%,
+    86% 62%,
+    83% 57%,
+    81% 55.5%,
+    78% 55%,
+    74.7% 54.5%,
+    73.1% 49.5%,
+    73.1% 0,
+    31% 0,
+    31% 48%,
+    30.2% 51%,
+    29.4% 56%,
+    26.5% 56.3%,
+    24% 57.5%,
+    19% 63%,
+    16% 75%,
+    16% 100%,
+    0 100%
+  );
+}
+.dog {
+  position: absolute;
+  top: 49.6%;
+  left: 0;
+  width: 7.6%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px #0009);
+  animation: runAcross 19s linear infinite;
+}
+.dog .fore,
+.dog .hind {
+  transform-box: fill-box;
+  transform-origin: 50% 10%;
+  animation: gait 0.42s ease-in-out infinite alternate;
+}
+.dog .hind {
+  animation-direction: alternate-reverse;
+}
+.dog .far path {
+  animation-delay: -0.37s;
+  fill: #100c09;
+}
+.dog .stride {
+  animation: bounceDog 0.42s ease-in-out infinite alternate;
+}
+@keyframes bounceDog {
+  to {
+    transform: translateY(-5px);
+  }
+}
+@keyframes gait {
+  from {
+    transform: rotate(-41deg);
+  }
+  to {
+    transform: rotate(43deg);
+  }
+}
+@keyframes runAcross {
+  0%,
+  7% {
+    transform: translateX(1340%);
+  }
+  45%,
+  100% {
+    transform: translateX(-110%);
+  }
+}
+@media (max-width: 740px) {
+  .seatLink {
+    width: 26%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dogPath {
+    display: none;
+  }
+}
+
+/* Primary actions */
+header .bar .cta,
+#home .actions a.cta,
+#rates .cta,
+#contacts button.cta {
+  color: #201106;
+  background: #ff994e;
+  border-color: #ffaf73;
+  font-weight: 600;
+}
+header .bar .cta svg,
+#home .actions a.cta svg,
+#rates .cta svg,
+#contacts button.cta svg {
+  color: inherit;
+}
+@media (hover: hover) {
+  header .bar .cta:hover,
+  #home .actions a.cta:hover,
+  #rates .cta:hover,
+  #contacts button.cta:hover {
+    background: #ffb078;
+  }
+}
+.copy strong {
+  color: #ffb47c;
+  white-space: nowrap;
+}
+
+header .bar,
+header .drawer {
+  background: var(--surface);
+  border-color: #ffffff30;
+  box-shadow: 0 4px 12px #0002;
+}
+.bar nav {
+  gap: clamp(4px, 0.75vw, 16px);
+}
+.bar nav a {
+  padding: 0 clamp(8px, 1vw, 20px);
+  height: 44px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: #f4f4f4;
+}
+.bar nav a:is(:hover, [aria-current]),
+.drawer a[aria-current] {
+  color: #ffb37d;
+  background: #ffffff0b;
+  border-color: #ffffff26;
+}
+@media (max-width: 1050px) {
+  .bar nav a {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 850px) {
+  .drawer a {
+    padding-inline: 12px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+  }
+}
+
+.bar nav a[aria-current] {
+  text-decoration: none;
+}
+@media (max-width: 850px) {
+  header .bar .cta {
+    order: 0;
+    gap: 6px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  header .bar .cta svg {
+    display: block;
+    width: 16px;
+  }
+  header .bar .social {
+    order: 1;
+  }
+  header .bar .menu {
+    order: 2;
+  }
+}
+@media (max-width: 520px) {
+  .bar .cta span:first-child {
+    display: none;
+  }
+  .bar .cta .shortBook {
+    display: inline;
+  }
+  header .bar .cta {
+    font-size: 13px;
+    padding: 0 9px;
+  }
+}
+@media (max-width: 360px) {
+  header .bar {
+    padding-left: 12px;
+    gap: 4px;
+  }
+  .bar .logo {
+    font-size: 17px;
+  }
+  header .bar .cta {
+    padding: 0 7px;
+    gap: 3px;
+  }
+}
