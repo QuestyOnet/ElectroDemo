@@ -181,7 +181,7 @@ export function Hero({ t }: { t: Copy }) {
                 <span className="lamp" aria-hidden="true" />
                 <span className="beam" aria-hidden="true" />
               </>
-            )}
+            }
           </motion.div>
         </AnimatePresence>
       </motion.div>

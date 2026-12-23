@@ -1,2 +1,5 @@
 import tailwind from "@tailwindcss/vite";
-export default { plugins: [tailwind()] };
+export default {
+  base: "/ElectroDemo/",
+  plugins: [tailwind()],
+};
