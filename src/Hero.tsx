@@ -51,42 +51,116 @@ function RunningDog() {
 }
 // Coordinates in the clear sky of each 1536 × 1024 photograph.
 const skies = [
- [[599,70],[624,102],[650,117],[670,72],[691,104],[713,58],[741,92],[755,124],[716,139],[765,65],[617,86],[683,129],[805,219],[777,241],[747,274],[815,254],[773,295],[843,205],[784,268]],
- [[987,61],[965,83],[983,118],[946,134],[931,108],[918,156],[963,159],[927,187],[910,220],[958,113],[984,90],[1005,49],[947,72]]
+  [
+    [599, 70],
+    [624, 102],
+    [650, 117],
+    [670, 72],
+    [691, 104],
+    [713, 58],
+    [741, 92],
+    [755, 124],
+    [716, 139],
+    [765, 65],
+    [617, 86],
+    [683, 129],
+    [805, 219],
+    [777, 241],
+    [747, 274],
+    [815, 254],
+    [773, 295],
+    [843, 205],
+    [784, 268],
+  ],
+  [
+    [987, 61],
+    [965, 83],
+    [983, 118],
+    [946, 134],
+    [931, 108],
+    [918, 156],
+    [963, 159],
+    [927, 187],
+    [910, 220],
+    [958, 113],
+    [984, 90],
+    [1005, 49],
+    [947, 72],
+  ],
 ];
-function Stars({index}:{index:number}) {
- return <svg className="stars" aria-hidden="true" viewBox="0 0 1536 1024">
- {skies[index].map(([x,y],i)=><g key={i} opacity={.35+((i*13)%11)/22}>
- {i%5===1 && <circle cx={x} cy={y} r={3.5} opacity={.12}/>}
- <circle cx={x} cy={y} r={i%5===1?1.65:.75+(i%4)*.17} style={{animationDelay:-i*1.17+"s"}}/>
- </g>)}
- </svg>
+function Stars({ index }: { index: number }) {
+  return (
+    <svg className="stars" aria-hidden="true" viewBox="0 0 1536 1024">
+      {skies[index].map(([x, y], i) => (
+        <g key={i} opacity={0.35 + ((i * 13) % 11) / 22}>
+          {i % 5 === 1 && <circle cx={x} cy={y} r={3.5} opacity={0.12} />}
+          <circle
+            cx={x}
+            cy={y}
+            r={i % 5 === 1 ? 1.65 : 0.75 + (i % 4) * 0.17}
+            style={{ animationDelay: -i * 1.17 + "s" }}
+          />
+        </g>
+      ))}
+    </svg>
+  );
 }
-function ScenePhoto({src,alt}:{src:string;alt:string}) {
- const photo=useRef<HTMLImageElement>(null);
- const layer=useRef<HTMLCanvasElement>(null);
- useEffect(()=>{
-   const image=photo.current;
-   if(!image || !window.Worker || !window.OffscreenCanvas || !window.createImageBitmap)return;
-   let cancelled=false;
-   const worker = new Worker(new URL("./detail.worker.ts",import.meta.url),{type:"module"});
-   worker.onmessage=({data}:MessageEvent<ImageBitmap>)=>{
-     const canvas=layer.current;
-     if(!cancelled && canvas){
-       canvas.width=data.width;
-       canvas.height=data.height;
-       canvas.getContext("2d")?.drawImage(data,0,0);
-     }
-     data.close();
-     worker.terminate();
-   };
-   image.decode().then(()=>createImageBitmap(image)).then(bitmap=>{
-    if(cancelled)bitmap.close();
-    else worker.postMessage({bitmap,scale:image.clientWidth*window.devicePixelRatio>image.naturalWidth?1.5:1},[bitmap]);
-   }).catch(()=>worker.terminate());
-   return ()=>{cancelled=true;worker.terminate()};
- },[src]);
- return <><img ref={photo} draggable={false} fetchPriority="high" src={src} alt={alt}/><canvas className="sceneDetail" aria-hidden="true" ref={layer}/></>
+function ScenePhoto({ src, alt }: { src: string; alt: string }) {
+  const photo = useRef<HTMLImageElement>(null);
+  const layer = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const image = photo.current;
+    if (
+      !image ||
+      !window.Worker ||
+      !window.OffscreenCanvas ||
+      !window.createImageBitmap
+    )
+      return;
+    const canvas = layer.current!;
+    let worker: Worker | undefined;
+    const resize = new ResizeObserver(() => {
+      canvas.hidden = image.clientWidth * window.devicePixelRatio <= 1536;
+      if (canvas.hidden || worker) return;
+      const task = new Worker(new URL("./detail.worker.ts", import.meta.url), {
+        type: "module",
+      });
+      worker = task;
+      task.onmessage = ({ data }: MessageEvent<ImageBitmap>) => {
+        canvas.width = data.width;
+        canvas.height = data.height;
+        canvas.getContext("2d")?.drawImage(data, 0, 0);
+        data.close();
+        task.terminate();
+      };
+      image
+        .decode()
+        .then(() => createImageBitmap(image))
+        .then((bitmap) => {
+          if (!worker) bitmap.close();
+          else task.postMessage({ bitmap, scale: 1.5 }, [bitmap]);
+        })
+        .catch(() => task.terminate());
+    });
+    resize.observe(image);
+    return () => {
+      resize.disconnect();
+      worker?.terminate();
+      worker = undefined;
+    };
+  }, [src]);
+  return (
+    <>
+      <img
+        ref={photo}
+        draggable={false}
+        fetchPriority="high"
+        src={src}
+        alt={alt}
+      />
+      <canvas className="sceneDetail" aria-hidden="true" ref={layer} />
+    </>
+  );
 }
 export function Hero({ t }: { t: Copy }) {
   const [index, select] = useState(0);
@@ -139,30 +213,35 @@ export function Hero({ t }: { t: Copy }) {
             exit={{ opacity: 0 }}
             transition={{ duration: reduce ? 0 : 0.55 }}
           >
-<ScenePhoto src={photos[index]} alt={t.alt[index]} />
-<Stars index={index}/>
-{index===0 && <>
-<span aria-hidden="true" className="streetShade"/>
-<RunningDog/>
-<a href="#rates" className="seatLink" aria-label="Выбрать тариф"/>
-</>}
-{lights.map((on, i) => (
-                    <div className={"post post" + i} key={i}>
-                      <button
-                        type="button"
-                        aria-label={i ? "Средний фонарь" : "Ближний фонарь"}
-                        aria-pressed={on}
-                        title={on ? "Выключить фонарь" : "Включить фонарь"}
-                        onClick={() =>
-                          setLights((prev) =>
-                            prev.map((v, j) => (j === i ? !v : v)),
-                          )
-                        }
-                      />
-                      <div aria-hidden="true" />
-                    </div>
-                  ))}
-{index===0 && <>
+            <ScenePhoto src={photos[index]} alt={t.alt[index]} />
+            <Stars index={index} />
+            {index === 0 && (
+              <>
+                <span aria-hidden="true" className="streetShade" />
+                <RunningDog />
+                <a
+                  href="#rates"
+                  className="seatLink"
+                  aria-label="Выбрать тариф"
+                />
+              </>
+            )}
+            {lights.map((on, i) => (
+              <div className={"post post" + i} key={i}>
+                <button
+                  type="button"
+                  aria-label={i ? "Средний фонарь" : "Ближний фонарь"}
+                  aria-pressed={on}
+                  title={on ? "Выключить фонарь" : "Включить фонарь"}
+                  onClick={() =>
+                    setLights((prev) => prev.map((v, j) => (j === i ? !v : v)))
+                  }
+                />
+                <div aria-hidden="true" />
+              </div>
+            ))}
+            {index === 0 && (
+              <>
                 <div aria-hidden="true" className="cityLife">
                   <span className="towerDot" />
                   <span className="windowLight" />
@@ -181,7 +260,7 @@ export function Hero({ t }: { t: Copy }) {
                 <span className="lamp" aria-hidden="true" />
                 <span className="beam" aria-hidden="true" />
               </>
-            }
+            )}
           </motion.div>
         </AnimatePresence>
       </motion.div>

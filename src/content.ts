@@ -25,7 +25,9 @@ export const durations = [
   longTerm,
 ];
 export const links = ["bikes", "rates", "about", "contacts"];
-export const photos = ["/hero.webp", "/detail.webp"];
+export const photos = ["hero.webp", "detail.webp"].map(
+  (name) => import.meta.env.BASE_URL + name,
+);
 export const content = {
   nav: ["Велосипеды", "Тарифы", "О бренде", "Контакты"],
   menu: "Меню",

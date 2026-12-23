@@ -130,23 +130,26 @@ export default function BikeDetails({ alt }: { alt: string }) {
       <div
         className={settled && enhanced ? "inspection enhanced" : "inspection"}
       >
-        <img
-          ref={photo}
-          onTransitionEnd={(e) => {
-            if (e.propertyName === "transform") setSettled(true);
-          }}
-          width={sourceSize}
-          height={sourceSize}
-          loading="lazy"
-          src="/bike.webp"
-          alt={alt}
-          style={{
-            transform: part
-              ? `scale(${zoom}) translate(${offset(part.x)}%,${offset(part.y)}%)`
-              : "none",
-          }}
-        />
-        <canvas aria-hidden="true" ref={canvas} />
+        <div className="bikePhoto">
+          {" "}
+          <img
+            ref={photo}
+            onTransitionEnd={(e) => {
+              if (e.propertyName === "transform") setSettled(true);
+            }}
+            width={sourceSize}
+            height={sourceSize}
+            loading="lazy"
+            src={import.meta.env.BASE_URL + "bike.webp"}
+            alt={alt}
+            style={{
+              transform: part
+                ? `scale(${zoom}) translate(${offset(part.x)}%,${offset(part.y)}%)`
+                : "none",
+            }}
+          />
+          <canvas aria-hidden="true" ref={canvas} />
+        </div>{" "}
         {parts.map(({ x, y, title }, i) => (
           <button
             type="button"

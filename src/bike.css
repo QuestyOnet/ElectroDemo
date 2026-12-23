@@ -146,15 +146,16 @@
 .inspection:has(.partPin[hidden])::after {
   opacity: 0;
 }
-.inspection:has(.partPin[hidden]) :is(img, canvas) {
-  mask-image: radial-gradient(
-    ellipse 68% 68% at 50% 50%,
-    black 53%,
-    transparent 100%
-  );
+.bikePhoto {
+  position: absolute;
+  inset: 0;
 }
-.inspection:has(.partPin[hidden]) {
-  mask-image: linear-gradient(transparent, black 10%, black 90%, transparent);
+.inspection:has(.partPin[hidden]) .bikePhoto {
+  mask-image: radial-gradient(
+    ellipse 52% 52% at 50% 50%,
+    black 68%,
+    transparent 99%
+  );
 }
 .inspection .partPin,
 .inspection .overview {

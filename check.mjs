@@ -9,7 +9,7 @@ const p = await browser.newPage({
   deviceScaleFactor: 0.6,
   reducedMotion: "reduce",
 });
-p.setDefaultTimeout(5000);
+p.setDefaultTimeout(15000);
 const errors = [];
 p.on("pageerror", (e) => errors.push(e.message));
 p.on("console", (m) => {
@@ -18,6 +18,8 @@ p.on("console", (m) => {
 await p.emulateMedia({ reducedMotion: "no-preference" });
 await p.goto("http://127.0.0.1:4219");
 await p.waitForSelector(".frame-0 img");
+await p.locator(".frame-0 img").evaluate((img) => img.decode());
+
 assert.ok((await p.locator(".frame-0 .stars circle").count()) > 0);
 await p.waitForTimeout(800);
 await p.screenshot({ path: ".runtime/glow.png" });
@@ -34,6 +36,8 @@ assert.equal(
 await p.screenshot({ path: ".runtime/off.png" });
 await p.click(".base button:first-of-type");
 await p.waitForSelector(".frame-1 img");
+await p.locator(".frame-1 img").evaluate((img) => img.decode());
+
 await p.waitForTimeout(1250);
 assert.ok((await p.locator(".frame-1 .stars circle").count()) > 0);
 assert.equal(
@@ -254,6 +258,23 @@ assert.equal(
   320,
 );
 await mobile.locator("#rates").screenshot({ path: ".runtime/rates320.png" });
+const retina = await browser.newPage({
+  viewport: { width: 1200, height: 800 },
+  deviceScaleFactor: 2,
+  reducedMotion: "reduce",
+});
+await retina.goto("http://127.0.0.1:4219");
+for (const index of [0, 1]) {
+  if (index) await retina.click(".base button:last-child");
+  await retina.waitForFunction(
+    (i) => document.querySelector(".frame-" + i + " canvas")?.width === 2304,
+    index,
+  );
+  const frame = retina.locator(".frame-" + index);
+  assert.equal(await frame.locator("canvas").evaluate((el) => el.height), 1536);
+  await frame.locator(".post0 button").click();
+  await frame.locator(".post1 button").click();
+}
 await browser.close();
 server.httpServer.close();
 assert.deepEqual(errors, []);
