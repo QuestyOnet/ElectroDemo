@@ -37,15 +37,12 @@ export function useOffer() {
   const [bike, choose] = useState(models[0]);
   const [buy, mode] = useState(false),
     [id, setId] = useState(0),
-    [requestedDays, setDays] = useState(1),
-    [custom, setCustom] = useState(false),
+    [days, setDays] = useState(1),
     [base, update] = useState(today);
   useEffect(() => {
     const id = setInterval(() => update(today()), 15000);
     return () => clearInterval(id);
   }, []);
-  const maxDays = buy ? 90 : 20;
-  const days = Math.min(requestedDays, maxDays);
   const date = new Date(Date.parse(base) + days * day)
     .toISOString()
     .slice(0, 10);
@@ -69,11 +66,8 @@ export function useOffer() {
     id,
     setId,
     date,
-    maxDays,
     days,
     setDays,
-    custom,
-    setCustom,
     plan,
     weekly,
     deposit,
@@ -244,7 +238,6 @@ export const today = () =>
   );
 export function Pickup({ o }: { o: Offer }) {
   const labels = ["Завтра", "Послезавтра", "Через 3 дня", "Через 4 дня"];
-  const text = "Через " + quantity(o.days, "день", "дня", "дней");
   return (
     <fieldset className="pickup">
       <legend>Дата получения · {calendar.format(Date.parse(o.date))}</legend>
@@ -254,40 +247,13 @@ export function Pickup({ o }: { o: Offer }) {
           <button
             type="button"
             key={v}
-            aria-pressed={!o.custom && o.days === i + 1}
-            onClick={() => {
-              o.setDays(i + 1);
-              o.setCustom(false);
-            }}
+            aria-pressed={o.days === i + 1}
+            onClick={() => o.setDays(i + 1)}
           >
             {v}
           </button>
         ))}
-        <button
-          type="button"
-          aria-pressed={o.custom}
-          onClick={() => {
-            if (!o.custom) o.setDays(5);
-            o.setCustom(true);
-          }}
-        >
-          Другая дата
-        </button>
       </div>
-      {o.custom && (
-        <>
-          <output>{text}</output>
-          <input
-            aria-label="Дней до получения"
-            aria-valuetext={text}
-            type="range"
-            min="1"
-            max={o.maxDays}
-            value={o.days}
-            onChange={(e) => o.setDays(+e.target.value)}
-          />
-        </>
-      )}
     </fieldset>
   );
 }
@@ -303,7 +269,17 @@ const faq = [
   ],
   [
     "Где заряжать аккумулятор?",
-    "Дома, соблюдая инструкцию производителя. Используйте штатное зарядное устройство.",
+    <>
+      Заряжать аккумулятор можно в любом безопасном месте, где есть розетка
+      на 220 В. Используйте штатное зарядное устройство и следуйте{" "}
+      <a
+        href="https://tech-iq.ru/upload/iblock/6ad/ivdnoo138z8lk2bbxqnsn5tagqrpe5px.pdf#page=8"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        инструкции по эксплуатации Wenbox U2 Pro (PDF, стр. 8)
+      </a>.
+    </>,
   ],
   [
     "Где находится офис?",
@@ -317,7 +293,7 @@ const faq = [
     "Чем выкуп отличается от аренды?",
     "После аренды велосипед возвращается в парк. После выполнения условий договора выкупа он переходит в вашу собственность.",
   ],
-];
+] as const;
 export function FAQ() {
   return (
     <section className="benefits faq">

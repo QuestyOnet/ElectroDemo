@@ -82,9 +82,6 @@
   .schedule ol {
     max-height: min(15rem, 42svh);
   }
-  .pickup input[type="range"] {
-    touch-action: pan-y;
-  }
 }
 
 @media (max-width: 850px) {
@@ -250,9 +247,6 @@
   }
   .pickup div {
     grid-template-columns: repeat(4, 1fr);
-  }
-  .pickup button:last-child {
-    grid-column: 1 / -1;
   }
   .benefits > .grid {
     grid-template-columns: 1fr 1fr;

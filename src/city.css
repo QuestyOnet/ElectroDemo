@@ -99,6 +99,9 @@
 .faq details {
   border-bottom: 1px solid #333;
 }
+.faq a {
+  text-decoration: underline;
+}
 .faq p {
   padding: 0 0 24px;
   max-width: 70ch;
@@ -161,30 +164,11 @@
   min-height: 44px;
   font-size: 14px;
 }
-.pickup button:last-child {
-  grid-column: span 2;
-}
 .pickup button[aria-pressed="true"] {
   border-color: #ffab66;
   background: #34261b;
   color: #ffbb83;
 }
-.pickup input[type="range"] {
-  accent-color: #ff994e;
-  padding: 0;
-  min-height: 44px;
-  cursor: pointer;
-}
-.pickup input:focus-visible {
-  outline: 2px solid white;
-}
-.pickup output {
-  display: block;
-  color: #ffbb83;
-  text-align: center;
-  margin-top: 8px;
-}
-
 .plan span:last-child {
   text-align: right;
 }

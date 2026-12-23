@@ -27,6 +27,7 @@ export const content = {
   menu: "Меню",
   city: "Москва",
   address: "Красная площадь, 1",
+  pickupCoordinates: "55.755277,37.617680",
   book: "Выбрать тариф",
   explore: "Изучить модель",
   tag: "Аренда электровелосипедов",

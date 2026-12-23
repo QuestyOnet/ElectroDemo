@@ -116,7 +116,9 @@ assert.equal(
 assert.equal(await p.locator("dd").count(), 5);
 assert.equal(await p.locator("#rates #contacts").count(), 1);
 assert.equal(await p.locator(".seatLink").innerText(), "");
-assert.equal(await p.locator('a[href*=".pdf"]').count(), 0);
+const charging = p.locator(".faq details").filter({ hasText: "Где заряжать аккумулятор?" });
+assert.match(await charging.textContent(), /220 В/);
+assert.equal(await charging.locator('a[href$=".pdf#page=8"]').count(), 1);
 assert.equal(
   await p
     .locator("#rates")
@@ -199,19 +201,23 @@ assert.equal(
 await p.locator(".bill").screenshot({ path: ".runtime/bill.png" });
 await p.click(".bill summary");
 assert.equal(await p.locator(".story,.timebar,input[type=date]").count(), 0);
-await p.click("#rates .pickup button:last-child");
-await p.locator("#rates input[type=range]").fill("21");
-assert.equal(await p.innerText("form output"), "Через 21 день");
-const pickupRange = p.locator("#rates input[type=range]");
+const route = new URL(await p.getAttribute("#collection a[target=_blank]", "href"));
+assert.equal(route.searchParams.get("mode"), "routes");
+assert.equal(route.searchParams.get("rtext"), "~55.755277,37.617680");
+assert.equal(route.searchParams.get("rtt"), "pd");
+const labels = ["Завтра", "Послезавтра", "Через 3 дня", "Через 4 дня"];
+assert.deepEqual(await p.locator("#rates .pickup button").allTextContents(), labels);
+assert.equal(await p.locator("#rates .pickup input[type=range]").count(), 0);
 const pickupDate = p.locator('#rates input[name="start"]');
+const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(new Date());
+for (const [i, label] of labels.entries()) {
+  await p.locator("#rates .pickup").getByRole("button", { name: label, exact: true }).click();
+  assert.equal(Date.parse(await pickupDate.inputValue()) - Date.parse(today), (i + 1) * 86400000);
+}
 const buyDate = await pickupDate.inputValue();
 await p.click(".modes button:first-child");
-assert.equal(await pickupRange.getAttribute("max"), "20");
-assert.equal(await pickupRange.inputValue(), "20");
-assert.equal(await p.innerText("form output"), "Через 20 дней");
-assert.equal(Date.parse(buyDate) - Date.parse(await pickupDate.inputValue()), 86400000);
+assert.equal(await pickupDate.inputValue(), buyDate);
 await p.click(".modes button:last-child");
-assert.equal(await pickupRange.getAttribute("max"), "90");
 assert.equal(await pickupDate.inputValue(), buyDate);
 await p.click("form .pickup button:nth-child(2)");
 assert.equal(

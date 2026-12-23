@@ -3,8 +3,7 @@ import { content } from "./content";
 import "./collection.css";
 
 const address = content.city + ", " + content.address;
-const route =
-  "https://yandex.ru/maps/?rtext=~" + encodeURIComponent(address) + "&rtt=pd";
+const route = `https://yandex.ru/maps/?mode=routes&rtext=~${content.pickupCoordinates}&rtt=pd`;
 
 export default function Collection() {
   return (
