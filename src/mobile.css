@@ -131,12 +131,8 @@
     content: "";
     inset: -12px -4px;
   }
-  .receipt b,
-  .schedule b {
+  .receipt b {
     white-space: nowrap;
-  }
-  .schedule ol {
-    max-height: min(15rem, 42svh);
   }
 }
 

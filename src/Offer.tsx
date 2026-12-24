@@ -164,22 +164,6 @@ export function Summary({ o }: { o: Offer }) {
             </b>
           </div>
           <p>Сравнение с самым дешёвым выкупом за {money(baseCost)}</p>
-          <details className="schedule">
-            <summary>График платежей</summary>
-            <ol tabIndex={0} aria-label="Еженедельные платежи">
-              {Array.from({ length: o.plan.weeks }, (_, i) => {
-                const time = Date.parse(o.date) + (i + 1) * 7 * day;
-                return (
-                  <li key={i}>
-                    <time dateTime={new Date(time).toISOString().slice(0, 10)}>
-                      {calendar.format(time)}
-                    </time>
-                    <b>{money(o.weekly)}</b>
-                  </li>
-                );
-              })}
-            </ol>
-          </details>
           <div className="scalePay">
             <span style={{ width: (100 * o.deposit) / o.total + "%" }} />
           </div>
@@ -337,7 +321,7 @@ export function Pricing({
       </h2>
       <p className="modeHint" key={String(o.buy)}>
         {o.buy
-          ? "Внесите первый взнос и оплачивайте велосипед частями по выбранному графику."
+          ? "Внесите первый взнос и оплачивайте велосипед еженедельно."
           : "Пользуйтесь велосипедом с еженедельной оплатой и возвратным залогом."}
       </p>
       <ModelPicker o={o} />
@@ -483,7 +467,7 @@ const faq = [
       <br />
       Для сравнения тарифов считаем месяц равным 30 дням
       <br />
-      Точные даты указаны в графике платежей
+      Первый еженедельный платёж — через неделю после выдачи велосипеда
       <br />
       Первоначальный взнос {money(downPayment)} уже входит в стоимость
     </>,

@@ -152,19 +152,6 @@
 .plan[aria-pressed="true"] small {
   color: #ffd3b3;
 }
-.schedule ol {
-  max-height: 15rem;
-  overflow-y: auto;
-  padding-inline: 5px 12px;
-}
-.schedule li {
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 14px;
-  padding-block: 10px;
-  border-bottom: 1px solid #ffffff20;
-}
 .receipt > div {
   flex-wrap: wrap;
 }

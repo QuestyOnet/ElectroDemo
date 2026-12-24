@@ -232,7 +232,8 @@ await p.click(".modes button:last-child");
 for (const [i, total] of ["130000", "135000", "142000"].entries()) {
   await p.locator(".plan").nth(i).click();
   await p.waitForTimeout(400);
-  assert.equal(await p.locator(".bill .schedule li").count(), [20, 25, 33][i]);
+  assert.equal(await p.locator(".bill details, .bill ol").count(), 0);
+  assert.ok((await p.innerText(".bill")).includes([20, 25, 33][i] + " платеж"));
   assert.equal(
     (await p.innerText(".premium b")).replace(/\D/g, ""),
     ["0", "5000", "12000"][i],
@@ -247,17 +248,17 @@ for (const [i, total] of ["130000", "135000", "142000"].entries()) {
     ][i],
   );
 }
-await p.click(".bill summary");
-await p.waitForTimeout(200);
+await p.locator(".bill").scrollIntoViewIfNeeded();
 assert.equal(await p.locator(".bar > .cta").isVisible(), true);
 assert.equal(
   await p
-    .locator(".bill ol")
-    .evaluate((el) => el.scrollWidth <= el.clientWidth),
+    .locator(".bill .receipt")
+    .evaluate((el) => [...el.querySelectorAll("b")].every(
+      (amount) => amount.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1,
+    )),
   true,
 );
 await p.locator(".bill").screenshot({ path: ".runtime/bill.png" });
-await p.click(".bill summary");
 assert.equal(await p.locator(".story,.timebar,input[type=date]").count(), 0);
 const route = new URL(await p.getAttribute("#collection a[target=_blank]", "href"));
 assert.equal(route.searchParams.get("mode"), "routes");
@@ -395,7 +396,7 @@ const bill = (await mobile.innerText(".bill")).replace(/\s/g, "");
 assert.ok(bill.includes("4200") && bill.includes("9200"));
 await mobile.click(".modes button:last-child");
 await mobile.locator(".plan").last().click();
-await mobile.click(".bill summary");
+assert.equal(await mobile.locator(".bill details, .bill ol").count(), 0);
 assert.equal(
   await mobile.evaluate(() => document.documentElement.scrollWidth),
   320,
