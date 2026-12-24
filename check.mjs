@@ -123,7 +123,16 @@ for (const [i, file] of ["bike-side", "bike-front", "bike-rear", "bike"].entries
   const image = p.locator("#bikes .inspection img");
   await image.evaluate((img) => img.decode());
   assert.ok((await image.getAttribute("src")).endsWith(file + ".webp"));
-  assert.equal(await p.locator(".partPin:visible").count(), i === 3 ? 4 : 0);
+  assert.equal(await p.locator(".partPin:visible").count(), 4);
+  if (file !== "bike") {
+    await p.locator(".partPin").first().click();
+    await p.waitForSelector(".inspection.enhanced");
+    await p.keyboard.press("ArrowRight");
+    await p.waitForSelector(".inspection.enhanced");
+    assert.match(await p.innerText(".partControls"), i === 0 ? /Длинное сиденье/ : /Рукоятка/);
+    await p.click(".inspection .overview");
+    assert.equal(await p.locator(".partPin:visible").count(), 4);
+  }
 }
 assert.equal(await p.locator("#rates #contacts").count(), 1);
 assert.equal(await p.locator(".seatLink").innerText(), "");

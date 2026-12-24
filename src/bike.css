@@ -5,6 +5,9 @@
   overflow: visible;
 }
 .inspection {
+  --light: 34% 19%;
+  --glow: #dceaff33;
+  --ground: 84%;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -12,16 +15,42 @@
   border-radius: 24px;
   background:
     radial-gradient(ellipse 40% 46% at 58% 47%, #ffb07018, transparent 100%),
-    radial-gradient(ellipse 42% 6% at 48% 84%, #000b, transparent);
+    radial-gradient(ellipse 42% 6% at 48% var(--ground), #000b, transparent);
 }
 .inspection img {
   display: block;
   transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.25, 1);
 }
-.alternateView img {
-  height: 100%;
-  object-fit: contain;
-  padding: 5%;
+.inspection[data-view="bike-side.webp"] {
+  --light: 26% 27%;
+}
+.inspection[data-view="bike-front.webp"] {
+  --light: 50% 19%;
+  --ground: 94%;
+}
+.inspection[data-view="bike-rear.webp"] {
+  --light: 50% 45%;
+  --glow: #ff352933;
+  --ground: 94%;
+}
+.inspection:not([data-view="bike.webp"]) :is(.bikePhoto, .partLight) {
+  inset: 5%;
+}
+.inspection:not([data-view="bike.webp"])::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--ground) - 23%) 0 auto;
+  height: 30%;
+  background:
+    url("./tire-shadow.webp") center / 72% 100% no-repeat,
+    radial-gradient(ellipse 48% 22% at 50% 77%, #f5bc822b, transparent);
+  pointer-events: none;
+}
+.inspection[data-view="bike-side.webp"]::before {
+  background:
+    url("./tire-shadow.webp") left / 38% 100% no-repeat,
+    url("./tire-shadow.webp") right / 38% 100% no-repeat,
+    radial-gradient(ellipse 50% 22% at 50% 77%, #f5bc822b, transparent);
 }
 .bikeAngles,
 .bikeStats {
@@ -76,7 +105,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: url("/bike.webp") center / contain no-repeat;
+  background: center / contain no-repeat;
   filter: brightness(1.7) saturate(1.25) drop-shadow(0 0 7px #ff983d99);
 }
 .inspection:has(.partPin[hidden]) {
@@ -190,12 +219,13 @@
   inset: 0;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 17% 17% at 34% 19%,
-    #dceaff33,
+    ellipse 17% 17% at var(--light),
+    var(--glow),
     transparent 95%
   );
   transition: opacity 0.35s;
 }
+.inspection:has(.partPin[hidden])::before,
 .inspection:has(.partPin[hidden])::after {
   opacity: 0;
 }

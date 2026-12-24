@@ -15,7 +15,7 @@ function offset(percent: number) {
     (((sourceSize - cropSize) / 2 - cropStart(percent)) * 100) / sourceSize
   );
 }
-const parts = [
+const overview = [
   {
     x: 34,
     y: 19,
@@ -42,11 +42,39 @@ const parts = [
   },
 ];
 
+const grip = {
+  title: "Рукоятка руля",
+  text: "На рукоятке виден рельеф, рядом с ней расположен тормозной рычаг",
+};
 const angles = [
-  { title: "Обзор", file: "bike.webp" },
-  { title: "Сбоку", file: "bike-side.webp" },
-  { title: "Спереди", file: "bike-front.webp" },
-  { title: "Сзади", file: "bike-rear.webp" },
+  { title: "Обзор", file: "bike.webp", parts: overview },
+  {
+    title: "Сбоку", file: "bike-side.webp",
+    parts: [
+      { ...overview[0], x: 23, y: 25 },
+      { ...overview[1], x: 55, y: 38 },
+      { ...overview[2], x: 80, y: 57 },
+      { ...overview[3], x: 23, y: 72 },
+    ],
+  },
+  {
+    title: "Спереди", file: "bike-front.webp",
+    parts: [
+      { ...overview[0], x: 50, y: 16 },
+      { ...grip, x: 27, y: 5 },
+      { x: 57, y: 56, title: "Передняя вилка", text: "По обе стороны колеса видны стойки передней вилки" },
+      { x: 50, y: 82, title: "Передняя шина", text: "На крупном плане виден рисунок протектора передней шины" },
+    ],
+  },
+  {
+    title: "Сзади", file: "bike-rear.webp",
+    parts: [
+      { x: 50, y: 44, title: "Задний фонарь", text: "Узкий красный фонарь расположен под задней площадкой" },
+      { ...grip, x: 72, y: 5 },
+      { ...overview[2], x: 59, y: 61 },
+      { x: 50, y: 84, title: "Задняя шина", text: "Под крылом видны широкая шина и глубокие канавки протектора" },
+    ],
+  },
 ];
 
 export default function BikeDetails({ model }: { model: string }) {
@@ -54,25 +82,7 @@ export default function BikeDetails({ model }: { model: string }) {
   const view = angles[angle];
   return (
     <figure className="bikeDetails">
-      {angle === 0 ? (
-        <Inspection alt={model + ", вид спереди в три четверти"} />
-      ) : (
-        <div>
-          <div className="inspection alternateView">
-            <img key={view.file} src={import.meta.env.BASE_URL + view.file}
-              alt={model + ", " + view.title.toLowerCase()} />
-          </div>
-          <div className="partControls">
-            <button type="button" aria-label="Предыдущий ракурс" onClick={() => setAngle(angle - 1)}>
-              <ArrowLeft size={18} />
-            </button>
-            <span aria-live="polite">Визуализация · {view.title}</span>
-            <button type="button" aria-label="Следующий ракурс" onClick={() => setAngle((angle + 1) % angles.length)}>
-              <ArrowRight size={18} />
-            </button>
-          </div>
-        </div>
-      )}
+      <Inspection key={view.file} view={view} model={model} />
       <div className="bikeAngles" role="group" aria-label="Ракурс велосипеда">
         {angles.map(({ title }, i) => (
           <button type="button" key={title} aria-pressed={angle === i} onClick={() => setAngle(i)}>
@@ -85,7 +95,13 @@ export default function BikeDetails({ model }: { model: string }) {
   );
 }
 
-function Inspection({ alt }: { alt: string }) {
+function Inspection({ view, model }: { view: (typeof angles)[number]; model: string }) {
+  const { parts, file } = view;
+  const src = import.meta.env.BASE_URL + file;
+  const original = view === angles[0];
+  const alt = original
+    ? model + ", вид спереди в три четверти"
+    : model + ", визуализация, вид " + view.title.toLowerCase();
   const [index, select] = useState(-1);
   const [preview, setPreview] = useState(-1);
   const swipe = useRef<{ x: number; y: number } | null>(null);
@@ -174,6 +190,7 @@ function Inspection({ alt }: { alt: string }) {
     >
       <div
         className={settled && enhanced ? "inspection enhanced" : "inspection"}
+        data-view={file}
         onTouchStart={(e) => {
           const point = e.touches[0];
           swipe.current =
@@ -203,7 +220,7 @@ function Inspection({ alt }: { alt: string }) {
             width={sourceSize}
             height={sourceSize}
             loading="lazy"
-            src={import.meta.env.BASE_URL + "bike.webp"}
+            src={src}
             alt={alt}
             style={{
               transform: part
@@ -218,7 +235,8 @@ function Inspection({ alt }: { alt: string }) {
             className="partLight"
             aria-hidden="true"
             style={{
-              maskImage: `radial-gradient(ellipse ${preview === 1 ? "21% 10%" : "13% 14%"} at ${parts[preview].x}% ${parts[preview].y}%, black 47%, transparent)`,
+              backgroundImage: `url("${src}")`,
+              maskImage: `radial-gradient(ellipse ${parts[preview].title === overview[1].title ? "21% 10%" : "13% 14%"} at ${parts[preview].x}% ${parts[preview].y}%, black 47%, transparent)`,
             }}
           />
         )}
@@ -227,7 +245,10 @@ function Inspection({ alt }: { alt: string }) {
             type="button"
             className="partPin"
             key={title}
-            style={{ left: x + "%", top: y + "%" }}
+            style={{
+              left: (original ? x : 5 + x * 0.9) + "%",
+              top: (original ? y : 5 + y * 0.9) + "%",
+            }}
             hidden={!!part}
             aria-label={title + " крупным планом"}
             onPointerEnter={(e) => {
@@ -272,8 +293,9 @@ function Inspection({ alt }: { alt: string }) {
         <span aria-live="polite">
           {part
             ? part.title
-            : (parts[preview]?.title ??
-              "Нажмите на +, чтобы рассмотреть детали")}
+            : (parts[preview]?.title ?? (original
+              ? "Нажмите на +, чтобы рассмотреть детали"
+              : "Визуализация · Нажмите на +"))}
         </span>
         <button
           type="button"
@@ -283,7 +305,7 @@ function Inspection({ alt }: { alt: string }) {
           <ArrowRight size={18} />
         </button>
       </div>
-      <p aria-live="polite">{(part ?? parts[preview])?.text}</p>
+      <p aria-live="polite">{part?.text}</p>
     </div>
   );
 }
