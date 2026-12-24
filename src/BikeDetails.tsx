@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useLayoutEffect } from "react";
-import { ArrowLeft, ArrowRight, Plus, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import "./bike.css";
 import { BikeStats } from "./BikeStats";
 
@@ -51,10 +51,10 @@ const angles = [
   {
     title: "Сбоку", file: "bike-side.webp",
     parts: [
-      { ...overview[0], x: 23, y: 25 },
+      { x: 54, y: 51, title: "Бардачок U2", text: "На боковой панели под сиденьем видна маркировка U2 Pro" },
       { ...overview[1], x: 55, y: 38 },
       { ...overview[2], x: 80, y: 57 },
-      { ...overview[3], x: 23, y: 72 },
+      { x: 33, y: 57, title: "Защитная дуга", text: "Оранжевая дуга огибает боковую панель и переходит в нижнюю опору" },
     ],
   },
   {
@@ -70,7 +70,7 @@ const angles = [
     title: "Сзади", file: "bike-rear.webp",
     parts: [
       { x: 50, y: 44, title: "Задний фонарь", text: "Узкий красный фонарь расположен под задней площадкой" },
-      { ...grip, x: 72, y: 5 },
+      { x: 50, y: 7, title: "Приборная панель", text: "С места водителя виден дисплей между рукоятками руля" },
       { ...overview[2], x: 59, y: 61 },
       { x: 50, y: 84, title: "Задняя шина", text: "Под крылом видны широкая шина и глубокие канавки протектора" },
     ],
@@ -79,13 +79,19 @@ const angles = [
 
 export default function BikeDetails({ model }: { model: string }) {
   const [angle, setAngle] = useState(0);
+  const [index, select] = useState(-1);
+  function showAngle(next: number) {
+    select(-1);
+    setAngle(next);
+  }
   const view = angles[angle];
   return (
     <figure className="bikeDetails">
-      <Inspection key={view.file} view={view} model={model} />
+      <Inspection view={view} model={model} index={index} select={select}
+        rotate={(step) => showAngle((angle + step + angles.length) % angles.length)} />
       <div className="bikeAngles" role="group" aria-label="Ракурс велосипеда">
         {angles.map(({ title }, i) => (
-          <button type="button" key={title} aria-pressed={angle === i} onClick={() => setAngle(i)}>
+          <button type="button" key={title} aria-pressed={angle === i} onClick={() => showAngle(i)}>
             {title}
           </button>
         ))}
@@ -95,19 +101,28 @@ export default function BikeDetails({ model }: { model: string }) {
   );
 }
 
-function Inspection({ view, model }: { view: (typeof angles)[number]; model: string }) {
+function Inspection({ view, model, index, select, rotate }: {
+  view: (typeof angles)[number];
+  model: string;
+  index: number;
+  select: (index: number) => void;
+  rotate: (step: number) => void;
+}) {
   const { parts, file } = view;
   const src = import.meta.env.BASE_URL + file;
   const original = view === angles[0];
   const alt = original
     ? model + ", вид спереди в три четверти"
     : model + ", визуализация, вид " + view.title.toLowerCase();
-  const [index, select] = useState(-1);
   const [preview, setPreview] = useState(-1);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const lastPin = useRef<HTMLButtonElement | null>(null);
   const close = useRef<HTMLButtonElement>(null);
   const part = parts[index];
+  function move(step: number) {
+    if (part) select((index + step + parts.length) % parts.length);
+    else rotate(step);
+  }
   const photo = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [enhanced, setEnhanced] = useState(false);
@@ -171,7 +186,7 @@ function Inspection({ view, model }: { view: (typeof angles)[number]; model: str
     };
   }, [part]);
   useLayoutEffect(() => {
-    if (!lastPin.current) return;
+    if (!lastPin.current?.isConnected) return;
     if (part) close.current?.focus({ preventScroll: true });
     else {
       lastPin.current.focus({ preventScroll: true });
@@ -181,11 +196,9 @@ function Inspection({ view, model }: { view: (typeof angles)[number]; model: str
   return (
     <div
       onKeyDown={(e) => {
-        if (!part) return;
         if (e.key === "Escape") select(-1);
-        if (e.key === "ArrowLeft")
-          select((index + parts.length - 1) % parts.length);
-        if (e.key === "ArrowRight") select((index + 1) % parts.length);
+        if (e.key === "ArrowLeft") move(-1);
+        if (e.key === "ArrowRight") move(1);
       }}
     >
       <div
@@ -194,7 +207,7 @@ function Inspection({ view, model }: { view: (typeof angles)[number]; model: str
         onTouchStart={(e) => {
           const point = e.touches[0];
           swipe.current =
-            part && e.touches.length === 1
+            e.touches.length === 1
               ? { x: point.clientX, y: point.clientY }
               : null;
         }}
@@ -204,15 +217,16 @@ function Inspection({ view, model }: { view: (typeof angles)[number]; model: str
         onTouchEnd={(e) => {
           const start = swipe.current;
           swipe.current = null;
-          if (!part || !start) return;
+          if (!start) return;
           const dx = e.changedTouches[0].clientX - start.x;
           const dy = e.changedTouches[0].clientY - start.y;
           if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5)
-            select((index + parts.length + (dx < 0 ? 1 : -1)) % parts.length);
+            move(dx < 0 ? 1 : -1);
         }}
       >
         <div className="bikePhoto">
           <img
+            key={file}
             ref={photo}
             onTransitionEnd={(e) => {
               if (e.propertyName === "transform") setSettled(true);
@@ -244,7 +258,7 @@ function Inspection({ view, model }: { view: (typeof angles)[number]; model: str
           <button
             type="button"
             className="partPin"
-            key={title}
+            key={file + title}
             style={{
               left: (original ? x : 5 + x * 0.9) + "%",
               top: (original ? y : 5 + y * 0.9) + "%",
@@ -282,13 +296,13 @@ function Inspection({ view, model }: { view: (typeof angles)[number]; model: str
           <X size={20} />
         </button>
       </div>
-      <div className="partControls">
+      <div className="partControls" data-zoomed={!!part}>
         <button
           type="button"
-          aria-label="Предыдущая деталь"
-          onClick={() => select(index <= 0 ? parts.length - 1 : index - 1)}
+          aria-label={part ? "Предыдущая деталь" : "Предыдущий ракурс"}
+          onClick={() => move(-1)}
         >
-          <ArrowLeft size={18} />
+          {part ? <ChevronLeft size={24} /> : <ArrowLeft size={18} />}
         </button>
         <span aria-live="polite">
           {part
@@ -299,10 +313,10 @@ function Inspection({ view, model }: { view: (typeof angles)[number]; model: str
         </span>
         <button
           type="button"
-          aria-label="Следующая деталь"
-          onClick={() => select((index + 1) % parts.length)}
+          aria-label={part ? "Следующая деталь" : "Следующий ракурс"}
+          onClick={() => move(1)}
         >
-          <ArrowRight size={18} />
+          {part ? <ChevronRight size={24} /> : <ArrowRight size={18} />}
         </button>
       </div>
       <p aria-live="polite">{part?.text}</p>

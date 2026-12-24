@@ -5,6 +5,7 @@
   overflow: visible;
 }
 .inspection {
+  touch-action: pan-y pinch-zoom;
   --light: 34% 19%;
   --glow: #dceaff33;
   --ground: 84%;
@@ -108,9 +109,6 @@
   background: center / contain no-repeat;
   filter: brightness(1.7) saturate(1.25) drop-shadow(0 0 7px #ff983d99);
 }
-.inspection:has(.partPin[hidden]) {
-  touch-action: pan-y pinch-zoom;
-}
 .bikeDetails button {
   display: grid;
   place-items: center;
@@ -191,6 +189,12 @@
 }
 .partControls button {
   flex-shrink: 0;
+}
+.bikeDetails .partControls[data-zoomed="true"] button {
+  color: #ffad68;
+  border-color: #ff994e80;
+  background: #302219;
+  border-radius: 50%;
 }
 .bikeDetails :is(.partControls button, .overview):hover {
   color: #ffac6a;

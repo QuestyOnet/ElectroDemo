@@ -119,17 +119,18 @@ assert.equal(
 assert.equal(await p.locator("dd").count(), 5);
 assert.equal(await p.locator(".bikeStats dd").count(), 3);
 for (const [i, file] of ["bike-side", "bike-front", "bike-rear", "bike"].entries()) {
-  await p.locator(".bikeAngles button").nth((i + 1) % 4).click();
+  await p.click('[aria-label="Следующий ракурс"]');
   const image = p.locator("#bikes .inspection img");
   await image.evaluate((img) => img.decode());
   assert.ok((await image.getAttribute("src")).endsWith(file + ".webp"));
   assert.equal(await p.locator(".partPin:visible").count(), 4);
   if (file !== "bike") {
     await p.locator(".partPin").first().click();
+    if (i === 0) assert.match(await p.innerText(".partControls"), /Бардачок U2/);
     await p.waitForSelector(".inspection.enhanced");
     await p.keyboard.press("ArrowRight");
     await p.waitForSelector(".inspection.enhanced");
-    assert.match(await p.innerText(".partControls"), i === 0 ? /Длинное сиденье/ : /Рукоятка/);
+    assert.match(await p.innerText(".partControls"), [/Длинное сиденье/, /Рукоятка/, /Приборная панель/][i]);
     await p.click(".inspection .overview");
     assert.equal(await p.locator(".partPin:visible").count(), 4);
   }
