@@ -66,6 +66,8 @@ await p.waitForTimeout(1500);
 for (const width of [1440, 900, 768, 430, 320, 390]) {
   await p.setViewportSize({ width, height: 860 });
   await p.waitForTimeout(300);
+  assert.equal(await p.locator("#home .gallery button:visible").count(), width <= 740 ? 0 : 2);
+  assert.equal(await p.locator("#home .counter").isVisible(), width > 740);
   assert.equal(
     await p.evaluate(() => document.documentElement.scrollWidth),
     width,
@@ -86,7 +88,7 @@ await p.click(".headlight");
 await p.click(".seatLink");
 assert.equal(new URL(p.url()).hash, "#rates");
 await p.click("header .logo");
-await p.click(".base button:last-child");
+await p.waitForSelector("#home .visual");
 await p.evaluate(() => (sessionStorage.lang = "en"));
 await p.reload();
 assert.equal(await p.locator("h1").innerText(), "Хватит кормить\nзаправки");
@@ -332,6 +334,7 @@ assert.equal(
 assert.equal(await p.locator(".faq summary").count(), 7);
 const repair = p.locator(".faq details").filter({ hasText: "Кто оплачивает ремонт?" });
 await repair.locator("summary").click();
+assert.match(await repair.innerText(), /Если нужен ремонт, свяжитесь с офисом/);
 assert.equal(await repair.locator("svg").count(), 4);
 await repair.getByRole("link", { name: "Контакты офиса" }).click();
 assert.equal(new URL(p.url()).hash, "#office-contact");

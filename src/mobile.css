@@ -458,18 +458,7 @@
     transform: none !important;
   }
   #home .base {
-    order: 2;
-    margin: 0;
-  }
-  #home .gallery {
-    padding: 0;
-    background: none;
-    border: 0;
-    box-shadow: none;
-    backdrop-filter: none;
-  }
-  #home .counter span {
-    background: #ff994e;
+    display: none;
   }
   #home .copy p {
     order: 3;
@@ -548,9 +537,6 @@
   }
   #home h1 {
     margin-block: .79em 5px;
-  }
-  #home .base {
-    margin-top: -4px;
   }
 }
 
