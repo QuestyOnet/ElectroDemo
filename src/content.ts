@@ -18,12 +18,12 @@ export const plans = [
   { name: "Оптимальный", weeks: 25, pay: 5000 },
   { name: "Комфортный", weeks: 33, pay: 4000 },
 ];
-export const links = ["bikes", "rates", "office", "about", "contacts"];
+export const links = ["bikes", "rates", "office", "about"];
 export const photos = ["hero.webp", "detail.webp"].map(
   (name) => import.meta.env.BASE_URL + name,
 );
 export const content = {
-  nav: ["Велосипеды", "Тарифы", "Офис", "О бренде", "Контакты"],
+  nav: ["Велосипеды", "Тарифы", "Офис и контакты", "О бренде"],
   menu: "Меню",
   city: "Москва",
   address: "Красная площадь, 1",

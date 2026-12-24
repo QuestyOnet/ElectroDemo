@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { motion } from "motion/react";
 import { LoaderCircle, ArrowUpRight, ArrowDown, Check } from "lucide-react";
 import { type Copy } from "./content";
+import { Steps } from "./Steps";
 const names = ["name", "tel", "email", "comments"];
 export default function Booking({ t, offer: o }: { t: Copy; offer: Offer }) {
   const [errors, set] = useState<string[]>([]),
@@ -66,7 +67,8 @@ export default function Booking({ t, offer: o }: { t: Copy; offer: Offer }) {
           />
           <path d="M21 62Q41 66 44 69L35 51Q38 49 51 71Q51 76 46 75Q18 67 21 62" />
         </svg>
-        <h3>Оставить контакты</h3>
+        <Steps current="contacts" />
+        <h3>Оставить заявку</h3>
         <p>{t.demo}</p>
         <fieldset disabled={state !== "idle"} className="contactFields">
           {names.map((name, i) => {

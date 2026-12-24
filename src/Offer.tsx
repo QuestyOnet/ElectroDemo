@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMenu } from "./useMenu";
+import { Steps } from "./Steps";
 import {
   motion,
   useMotionValue,
@@ -181,7 +182,7 @@ export function Pricing({
 }) {
   return (
     <div className="terms">
-      <div className="eyebrow">Выберите тариф · Демо</div>
+      <Steps current="rates" />
       <h2 className="modes">
         <button
           type="button"
@@ -273,7 +274,7 @@ function Pickup({ o }: { o: Offer }) {
 
 function RepairContacts() {
   return (
-    <span className="repairContacts">
+    <a className="repairContacts" href="#office-contact" aria-label="Контакты офиса">
       <svg viewBox="0 0 32 32" role="img" aria-label="Telegram">
         <circle cx="16" cy="16" r="16" fill="#229ed9" />
         <path
@@ -316,7 +317,7 @@ function RepairContacts() {
           d="M16 5a11 11 0 1 1-5 20.8c-2.2 1.1-5 1.4-5.5-.1-.5-2 .8-3.9.1-6.7A11 11 0 0 1 16 5Zm0 5a6 6 0 0 0-5.7 8c.4 1 .4 2 .1 3.4 1.2.2 2.1-.2 2.8-.6A6 6 0 1 0 16 10Z"
         />
       </svg>
-    </span>
+    </a>
   );
 }
 const faq = [
@@ -398,7 +399,7 @@ export function Extras() {
   const { open, setOpen, container, trigger } = useMenu<HTMLDivElement>();
   const [msg, notify] = useState("");
   return (
-    <div ref={container} className="social">
+    <div ref={container} className="social" id="office-contact">
       <button
         ref={trigger}
         aria-label="Связаться с офисом"
@@ -408,7 +409,8 @@ export function Extras() {
           notify("");
         }}
       >
-        {open ? <X /> : <MessagesSquare />}
+        {open ? <X size={18} /> : <MessagesSquare size={18} />}
+        Связаться с офисом
       </button>
       {open && (
         <motion.div

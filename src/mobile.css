@@ -1,3 +1,60 @@
+.steps,
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 2vw, 12px);
+}
+.steps {
+  margin: 0;
+  padding: 0;
+  color: #c4c4c4;
+  font: 500 14px Onest, sans-serif;
+}
+.steps svg {
+  color: #868686;
+}
+.steps a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.steps a[aria-current],
+.steps a:hover {
+  color: #ffb47c;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+#contacts h3 {
+  margin-inline: 0;
+}
+@media (max-width: 740px) {
+  .steps {
+    justify-content: center;
+  }
+}
+
+#bikes .modelIntro h2 {
+  margin-bottom: 10px;
+}
+.modelAdvice {
+  max-width: 54ch;
+  margin-bottom: 20px;
+  color: #ccc;
+  font-size: clamp(14px, 1.15vw, 17px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.modelAdvice strong {
+  color: #ffb47c;
+  white-space: nowrap;
+}
+@media (max-width: 740px) {
+  .modelAdvice {
+    margin-inline: auto;
+    text-align: center;
+  }
+}
+
 /* Keep the model selector before the inspection in touch and keyboard order. */
 @media (min-width: 851px) {
   #bikes {

@@ -90,6 +90,7 @@
 }
 .repairContacts {
   display: flex;
+  min-height: 44px;
   align-items: center;
   gap: 14px;
   margin-top: 12px;

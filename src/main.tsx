@@ -1,4 +1,5 @@
-import { useOffer, Extras, FAQ } from "./Offer";
+import { useOffer, FAQ } from "./Offer";
+import { Steps } from "./Steps";
 import { Book, Hero, reveal } from "./Hero";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useMenu } from "./useMenu";
@@ -36,10 +37,11 @@ function Logo() {
 }
 function Header({ t }: { t: Copy }) {
   const { open, setOpen, container, trigger } = useMenu<HTMLElement>();
+  const [mobile, setMobile] = useState(() => matchMedia("(max-width: 850px)").matches);
   const [active, mark] = useState(""),
     [dark, shade] = useState(false);
   useLayoutEffect(() => {
-    const selector = [...links, "collection"].map((id) => "#" + id).join(",");
+    const selector = [...links, "contacts", "collection"].map((id) => "#" + id).join(",");
     const targets = Array.from(
       document.querySelectorAll<HTMLElement>(selector),
     );
@@ -53,6 +55,16 @@ function Header({ t }: { t: Copy }) {
           initial.scrollIntoView({ behavior: "instant" });
       });
     }
+    // A choice can be made before its section reaches the sticky header.
+    let choice: { section: HTMLElement; scroll: number } | undefined;
+    function selectStep(event: Event) {
+      if (!(event.target instanceof Element)) return;
+      const control = event.target.closest(".models button, .terms button, .terms select");
+      const section = control?.closest<HTMLElement>("#bikes, #rates");
+      if (!section) return;
+      choice = { section, scroll: scrollY };
+      update();
+    }
     function update() {
       shade(scrollY > 25);
       let current = "";
@@ -60,29 +72,44 @@ function Header({ t }: { t: Copy }) {
         if (section.getBoundingClientRect().top > 120) break;
         current = section.id;
       }
-      mark(current);
+      if (choice && (choice.section.getBoundingClientRect().top <= 120 ||
+          scrollY < choice.scroll - 32 || scrollY === 0)) {
+        choice = undefined;
+      }
+      mark(choice?.section.id ?? current);
     }
     update();
     window.addEventListener("scroll", update);
+    document.addEventListener("click", selectStep);
+    document.addEventListener("change", selectStep);
     const observer = new ResizeObserver(update);
     targets.forEach((section) => observer.observe(section));
     return () => {
       window.removeEventListener("scroll", update);
+      document.removeEventListener("click", selectStep);
+      document.removeEventListener("change", selectStep);
       observer.disconnect();
     };
   }, []);
   useEffect(() => {
-    if (!open) return;
     const desktop = matchMedia("(min-width: 851px)");
-    const dismiss = () => setOpen(false);
+    const dismiss = () => {
+      setMobile(!desktop.matches);
+      setOpen(false);
+    };
     desktop.addEventListener("change", dismiss);
     return () => desktop.removeEventListener("change", dismiss);
-  }, [open, setOpen]);
+  }, [setOpen]);
+  const section = active === "collection" ? "office" : active === "contacts" ? "rates" : active;
+  const next = !active ? ["bikes", "Выбрать модель"]
+    : active === "rates" ? ["contacts", "Оставить заявку"]
+    : active === "contacts" ? ["office", "Офис и контакты"]
+    : ["rates", t.book];
   const items = links.map((id, i) => (
     <a
       key={id}
       href={"#" + id}
-      aria-current={active === id ? "location" : undefined}
+      aria-current={section === id ? "location" : undefined}
     >
       {t.nav[i]}
     </a>
@@ -92,15 +119,13 @@ function Header({ t }: { t: Copy }) {
       ref={container}
       className={dark || open ? "dark" : ""}
       onClick={(e) => {
-        if ((e.target as Element).closest("a, .social")) setOpen(false);
+        if ((e.target as Element).closest("a")) setOpen(false);
       }}
     >
       <div className="bar">
         <Logo />
         <nav>{items}</nav>
-        <Extras />
-
-        <Book t={t} />
+        {mobile ? <a className="cta" href={"#" + next[0]}>{next[1]}</a> : <Book t={t} />}
         <button
           ref={trigger}
           className="menu"
@@ -121,14 +146,7 @@ function Header({ t }: { t: Copy }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
           >
-            {items.slice(0, 3)}
-            <a
-              href="#collection"
-              aria-current={active === "collection" ? "location" : undefined}
-            >
-              {t.address}
-            </a>
-            {items.slice(3)}
+            {items}
           </motion.nav>
         )}
       </AnimatePresence>
@@ -151,8 +169,12 @@ function Showcase({
   return (
     <motion.section {...appear} id="bikes" className="split">
       <div className="modelIntro">
-        <div className="eyebrow">{t.nav[0]}</div>
+        <Steps current="bikes" />
         <h2>Выберите модель</h2>
+        <p className="modelAdvice">
+          Перед покупкой можно пройти <strong>тест-драйв</strong>. На подробной
+          консультации подберём модель под твои маршруты и нагрузку.
+        </p>
         <div className="models" role="group" aria-label="Выберите модель">
           {models.map((m) => (
             <button

@@ -138,6 +138,27 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+#collection .social {
+  flex-direction: column;
+  width: min(100%, 300px);
+  margin-top: 12px;
+}
+#collection .social > button {
+  min-height: 46px;
+  gap: 10px;
+  border-radius: 12px;
+  color: #ffb47c;
+}
+#collection .social > div {
+  position: static;
+  width: 100%;
+  margin-top: 8px;
+}
+@media (max-width: 740px) {
+  #collection .social {
+    margin-inline: auto;
+  }
+}
 .collectionMap {
   overflow: hidden;
   background: #17191e;

@@ -1,6 +1,7 @@
 import { ArrowUpRight, MapPin } from "lucide-react";
 import { useState } from "react";
 import { content } from "./content";
+import { Extras } from "./Offer";
 import "./collection.css";
 
 const address = content.city + ", " + content.address;
@@ -60,6 +61,7 @@ export default function Collection() {
           <li>Согласуй время получения с менеджером</li>
           <li>Приезжай с оригиналом паспорта и забирай велосипед</li>
         </ol>
+        <Extras />
       </div>
       <div className="collectionMap">
         <svg viewBox="0 0 560 310" aria-hidden="true">
