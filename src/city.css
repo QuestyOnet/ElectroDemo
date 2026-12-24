@@ -99,11 +99,6 @@
   width: 32px;
   height: 32px;
 }
-.repairContacts a {
-  min-height: 44px;
-  color: #ffb47c;
-  text-underline-offset: 4px;
-}
 @media (max-width: 740px) {
   .repairContacts {
     justify-content: center;

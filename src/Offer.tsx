@@ -270,25 +270,17 @@ function Pickup({ o }: { o: Offer }) {
     </fieldset>
   );
 }
-const telegram = "https://t.me/demo";
+
 function RepairContacts() {
   return (
     <span className="repairContacts">
-      <a
-        href={telegram}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Telegram @demo"
-      >
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <circle cx="16" cy="16" r="16" fill="#229ed9" />
-          <path
-            fill="white"
-            d="M6 15.3 24 8c1-.4 1.5.2 1.2 1.7L22.4 23c-.2 1.2-.9 1.5-2 .8l-6-4.4c-.8-.6-.8-1 0-1.8l6.3-6c.4-.5.2-.7-.4-.3l-9 5.8c-.5.3-1 .4-1.7.2L6 16.2c-.7-.2-.7-.6 0-.9Z"
-          />
-        </svg>
-        @demo
-      </a>
+      <svg viewBox="0 0 32 32" role="img" aria-label="Telegram">
+        <circle cx="16" cy="16" r="16" fill="#229ed9" />
+        <path
+          fill="white"
+          d="M6 15.3 24 8c1-.4 1.5.2 1.2 1.7L22.4 23c-.2 1.2-.9 1.5-2 .8l-6-4.4c-.8-.6-.8-1 0-1.8l6.3-6c.4-.5.2-.7-.4-.3l-9 5.8c-.5.3-1 .4-1.7.2L6 16.2c-.7-.2-.7-.6 0-.9Z"
+        />
+      </svg>
       <svg viewBox="0 0 32 32" role="img" aria-label="WhatsApp">
         <circle cx="16" cy="16" r="16" fill="#21c563" />
         <path
@@ -332,9 +324,9 @@ const faq = [
   [
     "Кто оплачивает ремонт?",
     <>
-      Мы предоставляем услуги ремонта за плату
+      Ремонт платный.
       <br />
-      Для уточнения цен обращайтесь:
+      Стоимость можно уточнить в офисе.
       <RepairContacts />
     </>,
   ],
@@ -398,7 +390,7 @@ export function FAQ() {
 }
 const channels: Record<string, string> = {
   ВКонтакте: "",
-  Telegram: telegram,
+  Telegram: "",
   MAX: "",
   WhatsApp: "",
 };
