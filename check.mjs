@@ -73,9 +73,10 @@ for (const width of [1440, 900, 768, 430, 320, 390]) {
   await p.click(".post0 button");
   await p.click(".post1 button");
   if (width <= 850)
-    assert.equal(await p.locator(".bar > .cta").isVisible(), true);
+    assert.equal(await p.locator(".bar > .cta").isVisible(), width > 740);
   if (width <= 740) {
     const buttons = await p.locator(".actions a").all();
+    assert.equal(buttons.length, 1);
     for (const link of buttons)
       assert.equal((await link.boundingBox()).height, 48);
   }
@@ -232,11 +233,19 @@ assert.ok(
     .first()
     .evaluate((el) => el === document.activeElement),
 );
+const swatches = await p.locator(".models i").evaluateAll((dots) =>
+  dots.map((dot) => getComputedStyle(dot).backgroundColor),
+);
+assert.equal(new Set(swatches).size, 3);
+await p.setViewportSize({ width: 1440, height: 900 });
+await p.waitForSelector(".models img");
 const previews = await p.locator(".models img").evaluateAll((images) =>
   images.map((img) => [img.src, getComputedStyle(img).filter]),
 );
 assert.equal(new Set(previews.map(([src]) => src)).size, 1);
 assert.equal(new Set(previews.map(([, filter]) => filter)).size, 3);
+await p.setViewportSize({ width: 390, height: 860 });
+await p.waitForSelector(".models i");
 await p.locator(".bikeAngles button").nth(1).click();
 await p.click(".models button:last-child");
 assert.equal(await p.innerText(".modelColor"), "Зелёный");
@@ -364,6 +373,8 @@ for (const [from, to, index] of [
 for (const [width, height] of [
   [320, 568],
   [375, 667],
+  [390, 844],
+  [360, 800],
   [430, 932],
   [568, 320],
   [667, 375],
@@ -399,8 +410,14 @@ await mobile.tap("#collection .social > button");
 await mobile.waitForSelector("#collection .social div button");
 await mobile.keyboard.press("Escape");
 await mobile.tap("header .logo");
-await mobile.waitForSelector('.bar .cta[href="#bikes"]');
-await mobile.tap(".bar .cta");
+assert.equal(await mobile.locator("#home .actions a:visible, .bar .cta:visible").count(), 1);
+await mobile.tap('#home .actions a[href="#bikes"]');
+await mobile.tap(".modelInfo summary");
+assert.ok(await mobile.locator(".specs").isVisible());
+await mobile.tap(".modelInfo summary");
+await mobile.locator("#about summary").first().tap();
+assert.ok(await mobile.locator("#about p").first().isVisible());
+await mobile.locator("#about summary").first().tap();
 await mobile.tap(".models button:first-child");
 await mobile.locator(".inspection").scrollIntoViewIfNeeded();
 await mobile.waitForSelector(".swipeHint");

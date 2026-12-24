@@ -1,7 +1,7 @@
 import { useOffer, FAQ } from "./Offer";
 import { Steps } from "./Steps";
 import { Book, Hero, reveal } from "./Hero";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { useMenu } from "./useMenu";
 import { createRoot } from "react-dom/client";
 import { motion, MotionConfig, AnimatePresence } from "motion/react";
@@ -33,6 +33,12 @@ import "./modelExtras.css";
 import "./tilt.css";
 import "./receipt.css";
 
+const phoneQuery = matchMedia("(max-width: 740px)");
+function subscribePhone(update: () => void) {
+  phoneQuery.addEventListener("change", update);
+  return () => phoneQuery.removeEventListener("change", update);
+}
+
 function Logo() {
   return (
     <a className="logo" href="#home">
@@ -40,7 +46,7 @@ function Logo() {
     </a>
   );
 }
-function Header({ t }: { t: Copy }) {
+function Header({ t, phone }: { t: Copy; phone: boolean }) {
   const { open, setOpen, container, trigger } = useMenu<HTMLElement>();
   const [mobile, setMobile] = useState(() => matchMedia("(max-width: 850px)").matches);
   const [active, mark] = useState(""),
@@ -95,7 +101,7 @@ function Header({ t }: { t: Copy }) {
       document.removeEventListener("change", selectStep);
       observer.disconnect();
     };
-  }, []);
+  }, [phone]);
   useEffect(() => {
     const desktop = matchMedia("(min-width: 851px)");
     const dismiss = () => {
@@ -110,13 +116,14 @@ function Header({ t }: { t: Copy }) {
     : active === "rates" ? ["contacts", "Оставить заявку"]
     : active === "contacts" ? ["office", "Офис и контакты"]
     : ["rates", t.book];
-  const items = links.map((id, i) => (
+  const navigation = phone ? ["bikes", "about", "rates", "office"] : links;
+  const items = navigation.map((id) => (
     <a
       key={id}
       href={"#" + id}
       aria-current={section === id ? "location" : undefined}
     >
-      {t.nav[i]}
+      {t.nav[links.indexOf(id)]}
     </a>
   ));
   return (
@@ -130,7 +137,7 @@ function Header({ t }: { t: Copy }) {
       <div className="bar">
         <Logo />
         <nav>{items}</nav>
-        {mobile ? <a className="cta" href={"#" + next[0]}>{next[1]}</a> : <Book t={t} />}
+        {phone && (!active || open) ? null : mobile ? <a className="cta" href={"#" + next[0]}>{next[1]}</a> : <Book t={t} />}
         <button
           ref={trigger}
           className="menu"
@@ -182,22 +189,43 @@ function releaseCard({ currentTarget }: React.PointerEvent<HTMLButtonElement>) {
     currentTarget.style.removeProperty(prop);
 }
 function Showcase({
+  phone,
   t,
   offer,
 }: {
   t: Copy;
+  phone: boolean;
   offer: ReturnType<typeof useOffer>;
 }) {
   const color = modelColors[offer.bike];
+  const advice = (
+    <p className="modelAdvice">
+      Перед покупкой можно пройти <strong>тест-драйв</strong>. На подробной
+      консультации подберём модель под твои маршруты и нагрузку.
+    </p>
+  );
+  const specifications = (
+    <div className="specs">
+      <h3>{offer.bike}</h3>
+      <dl>
+        {[0, 4].map((i) => (
+          <div className="flex justify-between" key={i}>
+            <dt>
+              {t.spec[i]}
+              {i === 0 && <span className="batteryScale" aria-hidden="true" />}
+            </dt>
+            <StatValue value={specs[i]} />
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
   return (
     <motion.section {...appear} id="bikes" className="split">
       <div className="modelIntro">
         <Steps current="bikes" />
         <h2>Выберите модель</h2>
-        <p className="modelAdvice">
-          Перед покупкой можно пройти <strong>тест-драйв</strong>. На подробной
-          консультации подберём модель под твои маршруты и нагрузку.
-        </p>
+        {!phone && advice}
         <div className="models" role="group" aria-label="Выберите модель">
           {models.map((m) => (
             <button
@@ -211,13 +239,17 @@ function Showcase({
               onPointerLeave={releaseCard}
               onClick={() => offer.choose(m)}
             >
-              <img
-                loading="lazy"
-                alt=""
-                data-model={modelColors[m].id}
-                src={import.meta.env.BASE_URL + "bike.webp"}
-              />
-              {offer.bike === m && <Check size={18} strokeWidth={3} aria-hidden />}
+              {phone ? (
+                <i aria-hidden style={{ backgroundColor: modelColors[m].swatch }} />
+              ) : (
+                <img
+                  loading="lazy"
+                  alt=""
+                  data-model={modelColors[m].id}
+                  src={import.meta.env.BASE_URL + "bike.webp"}
+                />
+              )}
+              {!phone && offer.bike === m && <Check size={18} strokeWidth={3} aria-hidden />}
               <span>{m}</span>
             </button>
           ))}
@@ -229,27 +261,25 @@ function Showcase({
       </div>
       <BikeDetails model={offer.bike} />
       <div className="modelInfo">
-        <p>{t.description}</p>
-        <div className="specs">
-          <h3>{offer.bike}</h3>
-          <dl>
-            {[0, 4].map((i) => (
-              <div className="flex justify-between" key={i}>
-                <dt>
-                  {t.spec[i]}
-                  {i === 0 && <span className="batteryScale" aria-hidden="true" />}
-                </dt>
-                <StatValue value={specs[i]} />
-              </div>
-            ))}
-          </dl>
-        </div>
-        <Book t={t} />
+        {phone ? (
+          <details>
+            <summary>Подробнее о модели</summary>
+            {specifications}
+            <p>{t.description}</p>
+            {advice}
+          </details>
+        ) : (
+          <>
+            <p>{t.description}</p>
+            {specifications}
+            <Book t={t} />
+          </>
+        )}
       </div>
     </motion.section>
   );
 }
-function About({ t }: { t: Copy }) {
+function About({ t, phone }: { t: Copy; phone: boolean }) {
   return (
     <section id="about">
       <div className="benefits">
@@ -257,9 +287,18 @@ function About({ t }: { t: Copy }) {
         <div className="grid md:grid-cols-2 gap-10">
           {[Compass, Layers, Bike, Clock].map((Icon, i) => (
             <motion.article {...appear} key={i}>
-              <Icon />
-              <h3>{t.benefits[i][0]}</h3>
-              <p>{t.benefits[i][1]}</p>
+              {phone ? (
+                <details>
+                  <summary><Icon aria-hidden />{t.benefits[i][0]}</summary>
+                  <p>{t.benefits[i][1]}</p>
+                </details>
+              ) : (
+                <>
+                  <Icon />
+                  <h3>{t.benefits[i][0]}</h3>
+                  <p>{t.benefits[i][1]}</p>
+                </>
+              )}
             </motion.article>
           ))}
         </div>
@@ -268,18 +307,20 @@ function About({ t }: { t: Copy }) {
   );
 }
 function App() {
+  const phone = useSyncExternalStore(subscribePhone, () => phoneQuery.matches);
   const t = content,
     offer = useOffer();
   return (
     <MotionConfig reducedMotion="user">
-      <Header t={t} />
+      <Header phone={phone} t={t} />
       <main>
-        <Hero t={t} />
-        <Showcase t={t} offer={offer} />
+        <Hero phone={phone} t={t} />
+        <Showcase phone={phone} t={t} offer={offer} />
+        {phone && <About phone={phone} t={t} />}
         <Booking t={t} offer={offer} />
-        <Office />
-        <Collection />
-        <About t={t} />
+        <Office phone={phone} />
+        <Collection phone={phone} />
+        {!phone && <About phone={phone} t={t} />}
         <FAQ />
       </main>
       <footer>

@@ -164,7 +164,7 @@ function ScenePhoto({ src, alt }: { src: string; alt: string }) {
     </>
   );
 }
-export function Hero({ t }: { t: Copy }) {
+export function Hero({ t, phone }: { t: Copy; phone: boolean }) {
   const [index, select] = useState(0);
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) =>
@@ -282,7 +282,7 @@ export function Hero({ t }: { t: Copy }) {
         <motion.div variants={reveal} className="eyebrow">
           <span>
             {t.tag} • {t.city}
-          <a className="heroAddress" href="#collection">{t.address}</a>
+          {!phone && <a className="heroAddress" href="#collection">{t.address}</a>}
           </span>
         </motion.div>
         <h1>
@@ -313,8 +313,8 @@ export function Hero({ t }: { t: Copy }) {
           {t.intro}
         </motion.p>
         <motion.div variants={reveal} className="actions">
-          <Book t={t} />
-          <a href="#bikes">
+          {!phone && <Book t={t} />}
+          <a href="#bikes" className={phone ? "cta" : undefined}>
             {t.explore}
             <ArrowDown size={16} />
           </a>

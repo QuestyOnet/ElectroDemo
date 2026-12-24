@@ -13,15 +13,15 @@ const views = [
   { title: "Внутри", file: "office-inside.webp", alt: "Внутри офиса DEMO слева стойка администратора, справа электровелосипеды" },
 ];
 
-export function Office() {
+export function Office({ phone }: { phone: boolean }) {
   const [view, setView] = useState(views[0]);
   return (
     <section id="office" aria-labelledby="office-title">
       <a className="officeAddress" href="#collection">
         <MapPin size={18} /> {content.address} <ArrowUpRight size={16} />
       </a>
-      <h2 id="office-title">Наш офис</h2>
-      <p>Перед поездкой согласуй время выдачи с менеджером.</p>
+      <h2 id="office-title">{phone ? "Получение велосипеда" : "Наш офис"}</h2>
+      {!phone && <p>Перед поездкой согласуй время выдачи с менеджером.</p>}
       <div className="officeViews" role="group" aria-label="Вид офиса">
         {views.map((item) => (
           <button
@@ -48,11 +48,11 @@ export function Office() {
   );
 }
 
-export default function Collection() {
+export default function Collection({ phone }: { phone: boolean }) {
   return (
     <section id="collection" aria-labelledby="collection-title">
       <div>
-        <h2 id="collection-title">{content.address}</h2>
+        <h2 id="collection-title" className={phone ? "sr-only" : undefined}>{content.address}</h2>
         <ol>
           <li>
             <span>
