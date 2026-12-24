@@ -31,6 +31,7 @@ import "./lights.css";
 import "./mobile.css";
 import "./modelExtras.css";
 import "./tilt.css";
+import "./receipt.css";
 
 function Logo() {
   return (
@@ -63,7 +64,7 @@ function Header({ t }: { t: Copy }) {
     let choice: { section: HTMLElement; scroll: number } | undefined;
     function selectStep(event: Event) {
       if (!(event.target instanceof Element)) return;
-      const control = event.target.closest(".models button, .terms button, .terms select");
+      const control = event.target.closest(".models button, .terms button, .modelPicker [role=option]");
       const section = control?.closest<HTMLElement>("#bikes, #rates");
       if (!section) return;
       choice = { section, scroll: scrollY };

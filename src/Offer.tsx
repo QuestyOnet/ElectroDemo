@@ -8,7 +8,10 @@ import {
   animate,
   useReducedMotion,
 } from "motion/react";
-import { ArrowUpRight, MessagesSquare, X } from "lucide-react";
+import {
+  ArrowUpRight, MessagesSquare, X, CalendarDays, Check, ChevronDown, KeyRound,
+  Wallet, ShieldCheck, Banknote, CalendarRange, Coins, ReceiptText, CircleDollarSign,
+} from "lucide-react";
 import { content, modelColors, models, rental, plans, downPayment } from "./content";
 const cost = (plan: (typeof plans)[number]) =>
   downPayment + plan.pay * plan.weeks;
@@ -121,14 +124,18 @@ export function Summary({ o }: { o: Offer }) {
   return (
     <div className="receipt">
       <div>
+        <CalendarDays aria-hidden />
         Получение<b>{calendar.format(Date.parse(o.date))}</b>
       </div>
-      <div>
+      <div className={o.buy ? undefined : "refundable"}>
+        {o.buy ? <Coins aria-hidden /> : <ShieldCheck aria-hidden />}
         {o.buy ? "Первый взнос" : "Возвратный залог"}
-        <b>{money(o.deposit)}</b>
+        <b>
+          <Count value={o.deposit} />
+        </b>
       </div>
       <div>
-        В неделю
+        <Banknote aria-hidden />В неделю
         <b>
           <Count value={o.weekly} />
         </b>
@@ -136,17 +143,25 @@ export function Summary({ o }: { o: Offer }) {
       {o.buy ? (
         <>
           <div>
+            <CalendarRange aria-hidden />
             {quantity(o.plan.weeks, "платёж", "платежа", "платежей")}
-            <b>{money(o.total - o.deposit)}</b>
+            <b>
+              <Count value={o.total - o.deposit} />
+            </b>
           </div>
           <div>
+            <ReceiptText aria-hidden />
             Всего за выкуп
             <b>
               <Count value={o.total} />
             </b>
           </div>
           <div className="premium">
-            Переплата<b>{money(o.total - baseCost)}</b>
+            <CircleDollarSign aria-hidden />
+            Переплата
+            <b>
+              <Count value={o.total - baseCost} />
+            </b>
           </div>
           <p>Сравнение с самым дешёвым выкупом за {money(baseCost)}</p>
           <details className="schedule">
@@ -180,16 +195,111 @@ export function Summary({ o }: { o: Offer }) {
         <p>
           {money(rental.daily)} в день
           <br />
-          При получении вы вносите залог {money(o.deposit)} и оплачиваете первую
-          неделю
+          При получении вы оплачиваете первую неделю и вносите залог.
+          <span className="refundNote">
+            Залог возвращается на условиях договора.
+          </span>
         </p>
       )}
-      <div>
-        При получении<b>{money(o.due)}</b>
+      <div className="amountDue">
+        <Wallet aria-hidden />
+        При получении
+        <b>
+          <Count value={o.due} />
+        </b>
       </div>
     </div>
   );
 }
+function BikeLabel({ name }: { name: string }) {
+  const color = modelColors[name];
+  return (
+    <>
+      <img
+        alt=""
+        src={import.meta.env.BASE_URL + "bike.webp"}
+        data-model={color.id}
+      />
+      <span className="colorDot" style={{ backgroundColor: color.swatch }} />
+      {name}
+    </>
+  );
+}
+
+function ModelPicker({ o }: { o: Offer }) {
+  const { open, setOpen, container, trigger } = useMenu<HTMLDivElement>();
+  const [active, setActive] = useState(0);
+  function show() {
+    setActive(models.indexOf(o.bike));
+    setOpen(true);
+  }
+  function pick(name: string) {
+    o.choose(name);
+    setOpen(false);
+    trigger.current?.focus({ preventScroll: true });
+  }
+  return (
+    <div className="modelPicker" ref={container}>
+      <label id="modelLabel" htmlFor="modelChoice">
+        Модель
+      </label>
+      <input type="hidden" name="model" id="model" value={o.bike} />
+      <button
+        id="modelChoice"
+        ref={trigger}
+        type="button"
+        role="combobox"
+        aria-expanded={open}
+        aria-controls="modelOptions"
+        aria-activedescendant={open ? "bikeOption" + active : undefined}
+        onClick={() => (open ? setOpen(false) : show())}
+        onBlur={() => setOpen(false)}
+        onKeyDown={(event) => {
+          const key = event.key;
+          if (open && (key === "Enter" || key === " ")) {
+            event.preventDefault();
+            pick(models[active]);
+          } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) {
+            event.preventDefault();
+            if (!open) show();
+            else if (key === "Home") setActive(0);
+            else if (key === "End") setActive(models.length - 1);
+            else
+              setActive(
+                (active + (key === "ArrowDown" ? 1 : -1) + models.length) %
+                  models.length,
+              );
+          }
+        }}
+      >
+        <BikeLabel name={o.bike} />
+        <ChevronDown size={18} aria-hidden />
+      </button>
+      <ul
+        id="modelOptions"
+        role="listbox"
+        aria-labelledby="modelLabel"
+        aria-hidden={!open}
+      >
+        {models.map((name, i) => (
+          <li
+            key={name}
+            id={"bikeOption" + i}
+            role="option"
+            aria-selected={o.bike === name}
+            data-active={active === i}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => pick(name)}
+          >
+            <BikeLabel name={name} />
+            {o.bike === name && <Check size={18} aria-hidden />}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function Pricing({
   offer: o,
   errors,
@@ -197,6 +307,13 @@ export function Pricing({
   offer: Offer;
   errors: string[];
 }) {
+  const brush = (
+    <motion.i
+      aria-hidden
+      layoutId="tariffBrush"
+      transition={{ duration: 0.35, ease: "easeInOut" }}
+    />
+  );
   return (
     <div className="terms">
       <Steps current="rates" />
@@ -206,27 +323,24 @@ export function Pricing({
           aria-pressed={!o.buy}
           onClick={() => o.mode(false)}
         >
+          {!o.buy && brush}
+          <KeyRound aria-hidden />
           Аренда
         </button>
         <span>или</span>
         <button type="button" aria-pressed={o.buy} onClick={() => o.mode(true)}>
+          {o.buy && brush}
+          <Wallet aria-hidden />
           выкуп
         </button>
         ?
       </h2>
-      <label>
-        Модель
-        <select
-          id="model"
-          name="model"
-          value={o.bike}
-          onChange={(e) => o.choose(e.target.value)}
-        >
-          {models.map((m) => (
-            <option key={m}>{m}</option>
-          ))}
-        </select>
-      </label>
+      <p className="modeHint" key={String(o.buy)}>
+        {o.buy
+          ? "Внесите первый взнос и оплачивайте велосипед частями по выбранному графику."
+          : "Пользуйтесь велосипедом с еженедельной оплатой и возвратным залогом."}
+      </p>
+      <ModelPicker o={o} />
       <input type="hidden" name="mode" value={o.buy ? "Выкуп" : "Аренда"} />
       {o.buy && (
         <input
@@ -267,23 +381,36 @@ export function Pricing({
     </div>
   );
 }
+const weekday = new Intl.DateTimeFormat("ru-RU", {
+  weekday: "short",
+  timeZone: "UTC",
+});
 function Pickup({ o }: { o: Offer }) {
   const labels = ["Завтра", "Послезавтра", "Через 3 дня", "Через 4 дня"];
   return (
     <fieldset className="pickup">
-      <legend>Дата получения · {calendar.format(Date.parse(o.date))}</legend>
+      <legend>
+        <CalendarDays size={18} aria-hidden />
+        Дата получения · {calendar.format(Date.parse(o.date))}
+      </legend>
       <input type="hidden" name="start" value={o.date} />
       <div>
-        {labels.map((v, i) => (
-          <button
-            type="button"
-            key={v}
-            aria-pressed={o.days === i + 1}
-            onClick={() => o.setDays(i + 1)}
-          >
-            {v}
-          </button>
-        ))}
+        {labels.map((v, i) => {
+          const date = new Date(Date.parse(o.date) + (i + 1 - o.days) * day);
+          return (
+            <button
+              type="button"
+              key={v}
+              aria-label={v + ", " + calendar.format(date)}
+              aria-pressed={o.days === i + 1}
+              onClick={() => o.setDays(i + 1)}
+            >
+              <span>{weekday.format(date)}</span>
+              <b>{date.getUTCDate()}</b>
+              <span>{v}</span>
+            </button>
+          );
+        })}
       </div>
     </fieldset>
   );

@@ -184,7 +184,6 @@
   display: block;
   font-size: 15px;
 }
-.terms select,
 .contactFields :is(input, textarea) {
   color: #fff;
   border: 1px solid #ffffff30;
@@ -232,11 +231,15 @@
 }
 
 .terms {
+  position: relative;
+  z-index: 1;
   container-type: inline-size;
 }
 #rates .modes {
-  margin: 20px 0 32px;
-  font-size: min(9.25cqw, 72px);
+  display: flex;
+  align-items: center;
+  margin: 20px 0 14px;
+  font-size: min(8cqw, 64px);
   line-height: 1.15;
   white-space: nowrap;
 }
@@ -245,6 +248,9 @@
   color: #aaa9a8;
 }
 .modes button {
+  display: inline-flex;
+  align-items: center;
+  gap: .12em;
   position: relative;
   isolation: isolate;
   min-height: 44px;
@@ -255,27 +261,21 @@
   text-underline-offset: .15em;
   transition: color .18s;
 }
-.modes button::before {
-  content: "";
+.modes button svg {
+  width: .68em;
+  height: .68em;
+}
+.modes button i {
   position: absolute;
   z-index: -1;
   inset: calc(50% + .045em) -.05em auto;
   height: 1.58em;
   translate: 0 -50%;
   background: url("./tariff-brush.svg") center / 100% 100% no-repeat;
-  opacity: 0;
-  transform: scaleX(.86);
-  transform-origin: left;
-  transition: opacity .16s, transform .26s ease-out;
-}
-.modes button:first-child::before {
-  transform-origin: right;
+  pointer-events: none;
 }
 .modes button:last-child {
   margin-right: .095em;
-}
-.modes button:last-child[aria-pressed="false"] {
-  margin-right: -.2em;
 }
 .modes button:is(:hover, :focus-visible) {
   color: #ffb078;
@@ -284,13 +284,6 @@
 .modes button[aria-pressed="true"] {
   color: #1c1007;
   text-decoration: none;
-}
-.modes button[aria-pressed="true"]::before {
-  transform: scaleX(1);
-  opacity: 1;
-}
-.terms > label:first-of-type {
-  margin-bottom: 20px;
 }
 .brushTrail {
   position: absolute;
@@ -315,7 +308,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .modes button::before,
   .modes button {
     transition: none;
   }

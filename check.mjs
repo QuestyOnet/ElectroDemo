@@ -212,7 +212,14 @@ assert.equal(await p.getAttribute(".inspection", "data-view"), "bike-side.webp")
 assert.equal(await p.locator(".bikePhoto").evaluate((el) => getComputedStyle(el).filter), previews[2][1]);
 assert.equal(await p.inputValue("#model"), "U2 Pro Forest");
 assert.equal(await p.evaluate(() => localStorage.getItem("wenbox.u2.color")), "green");
-await p.selectOption("#model", { index: 1 });
+await p.click("#modelChoice");
+assert.equal(await p.getByRole("option").count(), 3);
+await p.keyboard.press("Escape");
+assert.equal(await p.getAttribute("#modelChoice", "aria-expanded"), "false");
+await p.click("#modelChoice");
+await p.keyboard.press("ArrowUp");
+await p.keyboard.press("Enter");
+assert.equal(await p.inputValue("#model"), "U2 Pro Ocean");
 assert.equal(await p.innerText(".modelColor"), "Голубой");
 assert.equal(await p.getAttribute(".inspection", "data-view"), "bike-side.webp");
 assert.equal(await p.locator(".bikePhoto").evaluate((el) => getComputedStyle(el).filter), previews[1][1]);
@@ -257,14 +264,18 @@ assert.equal(route.searchParams.get("mode"), "routes");
 assert.equal(route.searchParams.get("rtext"), "~55.755277,37.617680");
 assert.equal(route.searchParams.get("rtt"), "pd");
 const labels = ["Завтра", "Послезавтра", "Через 3 дня", "Через 4 дня"];
-assert.deepEqual(await p.locator("#rates .pickup button").allTextContents(), labels);
+assert.deepEqual(await p.locator("#rates .pickup button span:last-child").allTextContents(), labels);
 assert.equal(await p.locator("#rates .pickup input[type=range]").count(), 0);
 const pickupDate = p.locator('#rates input[name="start"]');
 const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(new Date());
 for (const [i, label] of labels.entries()) {
-  await p.locator("#rates .pickup").getByRole("button", { name: label, exact: true }).click();
+  await p.locator("#rates .pickup").getByRole("button", { name: new RegExp("^" + label + ",") }).click();
+  assert.equal(Number(await p.locator('.pickup button[aria-pressed="true"] b').innerText()),
+    new Date(await pickupDate.inputValue()).getUTCDate());
   assert.equal(Date.parse(await pickupDate.inputValue()) - Date.parse(today), (i + 1) * 86400000);
 }
+await p.locator(".billFrame").scrollIntoViewIfNeeded();
+await p.waitForSelector('.bill[data-printed="true"]');
 const buyDate = await pickupDate.inputValue();
 await p.click(".modes button:first-child");
 assert.equal(await pickupDate.inputValue(), buyDate);

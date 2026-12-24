@@ -278,14 +278,17 @@
 .inspection:has(.partPin[hidden])::after {
   opacity: 0;
 }
+.modelPicker img[data-model="blue"],
 .models img[data-model="blue"],
 .inspection[data-model="blue"] {
   --paint: url("#paint-blue");
 }
+.modelPicker img[data-model="green"],
 .models img[data-model="green"],
 .inspection[data-model="green"] {
   --paint: url("#paint-green");
 }
+.modelPicker img,
 .models img,
 .bikePhoto {
   filter: var(--paint, none);

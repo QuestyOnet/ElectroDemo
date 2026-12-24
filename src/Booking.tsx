@@ -1,10 +1,34 @@
 import { Summary, Pricing, today, type Offer } from "./Offer";
-import { useEffect, useState, type FormEvent } from "react";
-import { motion } from "motion/react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { motion, useInView } from "motion/react";
 import { LoaderCircle, ArrowUpRight, ArrowDown, Check } from "lucide-react";
 import { type Copy } from "./content";
 import { Steps } from "./Steps";
 const names = ["name", "tel", "email", "comments"];
+function Bill({ o }: { o: Offer }) {
+  const paper = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const printed = useInView(frame, { once: true, amount: 0.1 });
+  useEffect(() => {
+    const node = paper.current!;
+    const wrapper = frame.current!;
+    const resize = new ResizeObserver(() => {
+      wrapper.style.height = node.offsetHeight + "px";
+    });
+    resize.observe(node);
+    return () => resize.disconnect();
+  }, []);
+  return (
+    <div className="billFrame" ref={frame}>
+      <div className="bill" ref={paper} data-printed={printed}>
+        <p className="selectedBike">{o.bike}</p>
+        <h3>{o.buy ? o.plan.name : "Аренда"}</h3>
+        <Summary o={o} />
+        <span className="barcode" aria-hidden="true" />
+      </div>
+    </div>
+  );
+}
 export default function Booking({ t, offer: o }: { t: Copy; offer: Offer }) {
   const [errors, set] = useState<string[]>([]),
     [state, change] = useState("idle");
@@ -48,11 +72,7 @@ export default function Booking({ t, offer: o }: { t: Copy; offer: Offer }) {
   return (
     <form id="rates" className="split" noValidate onSubmit={submit}>
       <Pricing offer={o} errors={errors} />
-      <div className="bill">
-        <p className="selectedBike">{o.bike}</p>
-        <h3>{o.buy ? o.plan.name : "Аренда"}</h3>
-        <Summary o={o} />
-      </div>
+      <Bill o={o} />
       <div id="contacts">
         <svg
           className="brushTrail"
