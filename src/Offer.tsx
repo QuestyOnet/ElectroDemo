@@ -37,13 +37,13 @@ function buyoutTerm(weeks: number) {
     .filter(Boolean)
     .join(" ");
 }
-const calendar = new Intl.DateTimeFormat("ru-RU", {
+export const calendar = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "UTC",
   day: "numeric",
   month: "long",
   year: "numeric",
 });
-const money = (n: number) => Math.round(n).toLocaleString("ru-RU") + " ₽";
+export const money = (n: number) => Math.round(n).toLocaleString("ru-RU") + " ₽";
 const colorKey = "wenbox.u2.color";
 function savedBike() {
   try {
@@ -467,7 +467,7 @@ const faq = [
       <br />
       Для сравнения тарифов считаем месяц равным 30 дням
       <br />
-      Первый еженедельный платёж — через неделю после выдачи велосипеда
+      Первый платёж нужно внести через неделю после выдачи велосипеда
       <br />
       Первоначальный взнос {money(downPayment)} уже входит в стоимость
     </>,

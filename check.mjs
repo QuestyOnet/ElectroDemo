@@ -99,6 +99,28 @@ await p.click('.drawer a[href="#rates"]');
 await p.click("form button.cta");
 assert.equal(await p.locator("#duration, #months").count(), 0);
 assert.equal(await p.locator("form small").count(), 2);
+const charge = () => p.getAttribute(".charge", "aria-valuenow");
+assert.equal(await charge(), "0");
+await p.click(".expandFields");
+await p.fill("#name", "Иван Иванов");
+await p.focus("#tel");
+assert.equal(await charge(), "50");
+let previousCharge = 50;
+for (const digit of "79990000000") {
+  await p.keyboard.type(digit);
+  const next = Number(await charge());
+  assert.ok(next > previousCharge);
+  previousCharge = next;
+}
+assert.equal(await charge(), "100");
+assert.equal(await p.inputValue("#tel"), "+7 (999) 000-00-00");
+await p.keyboard.press("Backspace");
+assert.ok(Number(await charge()) < 100);
+await p.keyboard.type("0");
+await p.fill("#comments", "Уточнить время");
+await p.click(".commentTags button:first-child");
+assert.equal(await p.inputValue("#comments"), "Уточнить время\nХочу тест-драйв");
+assert.equal(await charge(), "100");
 await p.click(".modes button:last-child");
 await p.click(".modes button:first-child");
 assert.equal(await p.locator("#duration, #months").count(), 0);
@@ -110,7 +132,9 @@ for (const [id, value] of Object.entries({
   await p.fill("#" + id, value);
 await p.click("form button.cta");
 await p.waitForSelector("#emailError");
+assert.notEqual(await charge(), "100");
 await p.fill("#email", "");
+assert.equal(await charge(), "100");
 assert.equal(await p.locator("form [role=alert]").count(), 0);
 assert.equal(
   await p.locator("#bikes figure img").evaluate((el) => getComputedStyle(el).filter),
@@ -406,6 +430,7 @@ await mobile.tap("#contacts .cta");
 await mobile.waitForSelector("#nameError");
 await mobile.fill("#name", "Иван Иванов");
 await mobile.fill("#tel", "+79990000000");
+await mobile.tap(".expandFields");
 await mobile.setViewportSize({ width: 320, height: 310 });
 await mobile.tap("#email");
 const field = await mobile.locator("#email").boundingBox();

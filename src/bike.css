@@ -31,7 +31,7 @@
     radial-gradient(ellipse 49% 10% at 50% var(--ground), #ffa15b69, transparent),
     radial-gradient(ellipse 48% 54% at 51% 47%, #ed853e52, transparent),
     linear-gradient(125deg, transparent 30%, #ffb5731c 52%, transparent 68%);
-  mask-image: radial-gradient(ellipse 63% 63%, black 57%, transparent 82%);
+  mask-image: radial-gradient(ellipse 50% 50%, black 68%, transparent 100%);
 }
 .bikeStudio span {
   display: block;
@@ -279,16 +279,19 @@
   opacity: 0;
 }
 .modelPicker img[data-model="blue"],
+.orderBike[data-model="blue"],
 .models img[data-model="blue"],
 .inspection[data-model="blue"] {
   --paint: url("#paint-blue");
 }
 .modelPicker img[data-model="green"],
+.orderBike[data-model="green"],
 .models img[data-model="green"],
 .inspection[data-model="green"] {
   --paint: url("#paint-green");
 }
 .modelPicker img,
+.orderBike,
 .models img,
 .bikePhoto {
   filter: var(--paint, none);
@@ -365,6 +368,9 @@
   opacity: 0;
   pointer-events: none;
   filter: blur(1.15cqw);
+  mask-image: linear-gradient(90deg, transparent, black 21% 79%, transparent),
+    linear-gradient(transparent, black 14% 89%, transparent);
+  mask-composite: intersect;
   background:
     radial-gradient(ellipse 4% 5% at var(--light), #fff, #d3efff99 50%, transparent),
     radial-gradient(ellipse 22% 20% at var(--light), #b1dbff73, transparent),
@@ -403,6 +409,26 @@
 .inspection[data-night="true"] .bikeStudio { opacity: .16; }
 .inspection[data-night="true"] .bikePhoto { opacity: .72; }
 .inspection[data-night="true"] .nightBeam { opacity: 1; }
+.inspectionArea::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: -10cqw -3cqw auto;
+  height: 120cqw;
+  background: radial-gradient(ellipse 47% 21% at 50% 78%, #ffad661a, transparent);
+}
+.inspectionArea:has(.inspection[data-night="true"])::before {
+  background: radial-gradient(ellipse 42% 17% at 39% 81%, #abdfff25, transparent);
+}
+.inspectionArea:has([data-view="bike-rear.webp"][data-night="true"])::before {
+  background: radial-gradient(ellipse 42% 17% at 50% 81%, #fe303024, transparent);
+}
+.inspectionArea:has(.partPin[hidden])::before { opacity: 0; }
+.inspection:not([data-view="bike.webp"])::before {
+  mask-image: linear-gradient(90deg, transparent, black 15% 85%, transparent),
+    linear-gradient(black 74%, transparent 91%);
+  mask-composite: intersect;
+}
 @media (prefers-reduced-motion: no-preference) {
   .inspection :is(.bikePhoto, .bikeStudio, .nightBeam) {
     transition: opacity .5s;

@@ -1,0 +1,642 @@
+﻿#contacts {
+  padding-top: 26px;
+  border-top: 1px solid #ffffff20;
+  isolation: isolate;
+}
+#contacts::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 18% 55%, #f6873112, transparent 58%);
+}
+.bookingGrid {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  gap: 6vw;
+  margin-top: 22px;
+  align-items: start;
+}
+.bookingInfo,
+.bookingPanel {
+  min-width: 0;
+  position: relative;
+}
+.bookingInfo::before {
+  content: "";
+  position: absolute;
+  top: -35px;
+  right: 0;
+  width: 58%;
+  height: 220px;
+  background: url(/bike-side.webp) right center/contain no-repeat;
+  filter: grayscale(1) brightness(2);
+  opacity: 0.11;
+  mask-image: linear-gradient(90deg, transparent, #000);
+  pointer-events: none;
+  z-index: -1;
+}
+.routeStep,
+.demoBadge,
+.privacy,
+.expandFields,
+.orderTicket span,
+.charge > div:first-child,
+.bookingInfo h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.routeStep {
+  color: #ffb479;
+  font: 500 14px Onest;
+  max-width: 230px;
+}
+.routeStep span {
+  flex: 1;
+  border-top: 2px dashed #ffad6377;
+}
+#contacts .bookingInfo h3 {
+  font-size: clamp(28px, 3.55vw, 62px);
+  letter-spacing: -0.04em;
+  margin: 12px 0;
+}
+.bookingInfo h3 svg,
+.validMark {
+  color: #77e9aa;
+}
+.demoBadge {
+  background: #24211f;
+  border: 1px solid #ffb17344;
+  border-radius: 20px;
+  padding: 7px 12px;
+  color: #ffd2aa;
+  font: 500 13px Onest;
+}
+.orderTicket,
+.verified {
+  border: 1px solid #ffffff24;
+  background: linear-gradient(125deg, #2c2620, #151619 70%);
+  border-radius: 20px;
+  padding: clamp(14px, 2vw, 30px);
+}
+.orderTicket {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: 30% 1fr auto;
+  align-items: center;
+  gap: 12px;
+  background:
+    repeating-linear-gradient(45deg, #ffffff06 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(-45deg, #ffffff05 0 2px, transparent 2px 5px),
+    linear-gradient(120deg, #30251d, #151618 70%);
+}
+.orderBike {
+  width: 100%;
+  max-height: 138px;
+  object-fit: contain;
+}
+.orderTicket strong {
+  font: 500 clamp(18px, 1.65vw, 28px) Onest;
+}
+.orderTicket span {
+  font-size: 14px;
+  color: #ccc;
+  margin-top: 4px;
+}
+.orderTicket i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.orderTicket a,
+.erase {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.orderTicket a {
+  border: 1px solid #ffffff22;
+  border-radius: 50%;
+  color: #ffb276;
+  align-self: start;
+  background: #161616;
+}
+.orderTotal {
+  grid-column: 1/-1;
+  border-top: 1px dashed #ffffff33;
+  padding-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.orderTotal b {
+  color: #ffb276;
+  font: 500 15px Onest;
+}
+.charge {
+  margin: 0 5px 22px 0;
+  color: var(--power);
+  font: 500 15px Onest;
+}
+.charge > div:first-child {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.charge b {
+  font-variant-numeric: tabular-nums;
+}
+.cell {
+  height: 25px;
+  padding: 3px;
+  position: relative;
+  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, currentColor 70%, transparent);
+  background: #181818;
+}
+.cell::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  right: -5px;
+  width: 3px;
+  background: currentColor;
+  border-radius: 0 2px 2px 0;
+}
+.cell span,
+.cell i {
+  display: block;
+  height: 100%;
+  position: relative;
+  background: currentColor;
+  overflow: hidden;
+  border-radius: 4px;
+  mask-image: repeating-linear-gradient(
+    90deg,
+    black 0 calc(5% - 2px),
+    transparent calc(5% - 2px) 5%
+  );
+}
+.cell span {
+  mask-image: repeating-linear-gradient(
+    90deg,
+    black 0 16px,
+    transparent 16px 18px
+  );
+}
+.cell i {
+  position: absolute;
+  inset: 3px;
+  background: transparent;
+  height: auto;
+  mask-image: none;
+}
+.cell svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #082e1b;
+  background: #73e6a4;
+}
+.bookingPanel .contactFields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  min-width: 0;
+  margin: 0 0 15px;
+}
+.entry,
+.entryBox {
+  min-width: 0;
+  position: relative;
+}
+.entryBox > svg {
+  position: absolute;
+  left: 15px;
+  top: 21px;
+  color: #aeafb5;
+  pointer-events: none;
+}
+.entryBox > svg.validMark {
+  left: auto;
+  right: 41px;
+  color: #74e9a1;
+}
+#contacts .entryBox :is(input, textarea) {
+  margin: 0;
+  padding: 24px 62px 8px 44px;
+  min-height: 60px;
+  font:
+    400 16px/1.5 Manrope,
+    sans-serif;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+  scroll-margin-block: 100px 60px;
+  outline: none;
+}
+#contacts .entryBox textarea {
+  resize: none;
+  overflow: hidden;
+  min-height: 98px;
+}
+#contacts .entryBox :is(input, textarea):focus {
+  border-color: #ffac6a;
+  box-shadow: 0 0 0 3px #ff9a4c18;
+}
+.entryBox label {
+  position: absolute;
+  top: 19px;
+  left: 44px;
+  pointer-events: none;
+  font-size: 15px;
+  transform-origin: left top;
+  transition:
+    transform 0.18s,
+    color 0.18s;
+}
+.entryBox
+  :is(input, textarea):is(:focus, :not(:placeholder-shown), :autofill)
+  ~ label {
+  transform: translateY(-13px) scale(0.8);
+}
+.entryBox:focus-within > svg:first-child,
+.entryBox:focus-within label {
+  color: #ffb278;
+}
+#contacts .entryBox [aria-invalid="true"] {
+  border-color: #ff9883;
+}
+.erase {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  color: #ccc;
+}
+.expandFields {
+  min-height: 44px;
+  width: 100%;
+  justify-content: space-between;
+  font: 500 15px Onest;
+  color: #ddd;
+}
+.expandFields[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+#moreFields .entry + .entry {
+  margin-top: 14px;
+}
+.commentCount {
+  display: block;
+  text-align: right;
+  font-size: 12px;
+  color: #aaa;
+  margin: 6px 0;
+}
+.commentTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.commentTags button {
+  border: 1px solid #ffffff29;
+  color: #ffca9e;
+  font: 500 13px Onest;
+  border-radius: 18px;
+  padding: 10px 12px;
+}
+.commentTags button:hover,
+.orderTicket a:hover,
+.demoBadge:hover {
+  border-color: #ffaa6a;
+}
+.sendWrap {
+  position: relative;
+  isolation: isolate;
+}
+#contacts .sendWrap button.cta {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+  min-height: 58px;
+  background: color-mix(in srgb, #ff9438 var(--charge), #dfaf85);
+  border-color: transparent;
+  color: #211307;
+}
+#contacts [data-full="true"] button.cta {
+  background: #73e6a4;
+  color: #082719;
+}
+.privacy {
+  justify-content: center;
+  margin-top: 14px;
+  font-size: 13px;
+  color: #b9b9be;
+}
+.verified {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  scroll-margin-top: 100px;
+  outline: none;
+}
+.seal {
+  width: 60px;
+  fill: none;
+  stroke: #77e9a8;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#contacts .verified p:first-of-type {
+  font: 500 26px Onest;
+  color: #fff;
+  margin-bottom: 15px;
+}
+.stamp {
+  color: #76e9aa;
+  border: 2px double;
+  border-radius: 5px;
+  font: 600 16px Manrope;
+  letter-spacing: 0.14em;
+  padding: 5px 12px;
+  transform: rotate(-6deg);
+  margin: 18px 0 12px;
+}
+.verified .bookingNext {
+  justify-content: center;
+}
+@media (max-width: 850px) {
+  .bookingGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    margin-top: 14px;
+  }
+  .bookingInfo h3,
+  .routeStep,
+  .demoBadge {
+    margin-inline: auto;
+    justify-content: center;
+  }
+  .routeStep {
+    max-width: 170px;
+  }
+  .bookingInfo::before {
+    top: -16px;
+    height: 145px;
+  }
+  .orderTicket {
+    margin-top: 16px;
+    grid-template-columns: 26% 1fr auto;
+    gap: 10px;
+  }
+  .orderBike {
+    max-height: 100px;
+  }
+  .orderTicket span,
+  .orderTotal b {
+    font-size: 13px;
+  }
+  #contacts .bookingInfo h3 {
+    margin: 8px auto;
+  }
+  #contacts .bookingInfo p {
+    text-align: center;
+  }
+}
+@media (max-width: 400px) {
+  .orderTicket {
+    padding: 12px;
+    gap: 7px;
+  }
+  .orderTicket strong {
+    font-size: 16px;
+  }
+  .orderTicket a {
+    width: 38px;
+    height: 38px;
+  }
+  .orderTotal {
+    justify-content: center;
+    padding-top: 7px;
+  }
+  .orderTicket span {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cell span {
+    transition:
+      width 0.22s ease-out,
+      background-color 0.28s;
+  }
+  .cell span::after,
+  .cell i::after,
+  .sendWrap button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      110deg,
+      transparent 28%,
+      #ffffffa6,
+      transparent 68%
+    );
+    transform: translateX(-110%);
+  }
+  .cell span::after {
+    animation: energy 2.6s ease infinite;
+  }
+  .cell i::after {
+    animation: energy 0.6s ease-out;
+  }
+  .sendWrap button::before {
+    animation: energy 4s ease infinite;
+  }
+  .sendWrap button.cta {
+    transition:
+      background 0.3s,
+      transform 0.15s;
+  }
+  #contacts .sendWrap button.cta:active {
+    transform: scale(0.97);
+  }
+  .bookingPanel[data-full="true"][data-state="idle"] .sendWrap {
+    animation:
+      readyBounce 0.42s 0.35s 2,
+      readyPulse 4s 1.25s infinite;
+    border-radius: 15px;
+  }
+  [data-full="true"] .sendWrap::before,
+  [data-full="true"] .sendWrap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid #78f3ad;
+    border-radius: 16px;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0;
+    animation: powerWave 0.8s 0.35s;
+  }
+  [data-full="true"] .sendWrap::after {
+    animation-delay: 0.65s;
+  }
+  [data-full="true"] button.cta::before {
+    animation: energy 1s 0.35s;
+  }
+  [data-full="true"] button.cta .lucide-arrow-up-right {
+    animation: nudge 0.35s 0.35s 2;
+  }
+  [data-full="true"] .cell span::after {
+    animation: energy 0.8s;
+  }
+  .sparks {
+    position: absolute;
+    top: -6px;
+    right: 9%;
+    pointer-events: none;
+    color: #b8ffcf;
+    opacity: 0;
+    text-shadow:
+      15px 9px #fff,
+      -22px 4px #75ffc1;
+    animation: flicker 0.7s 0.3s;
+  }
+  .movingBike {
+    position: absolute;
+    left: 0;
+    animation: rideThrough 0.95s linear both;
+  }
+  .sendWrap:has(.movingBike) button {
+    padding-bottom: 22px;
+  }
+  .verified,
+  .validMark,
+  .bookingInfo h3 svg,
+  .entry small,
+  #moreFields,
+  .commentTags,
+  #demoText {
+    animation: entryIn 0.25s ease-out;
+  }
+  .seal circle,
+  .seal path {
+    stroke-dasharray: 190;
+    animation: trace 0.48s ease-out both;
+  }
+  .seal path {
+    animation-delay: 0.32s;
+    stroke-dasharray: 45;
+    animation-name: drawCheck;
+  }
+  @keyframes drawCheck {
+    from { stroke-dashoffset: 45; }
+    to { stroke-dashoffset: 0; }
+  }
+  .stamp {
+    animation: stampIn 0.3s 0.6s backwards;
+  }
+  @keyframes energy {
+    0% {
+      transform: translateX(-110%);
+    }
+    65%,
+    100% {
+      transform: translateX(110%);
+    }
+  }
+  @keyframes readyBounce {
+    45% {
+      transform: scale(1.025);
+    }
+    75% {
+      transform: scale(0.995);
+    }
+  }
+  @keyframes powerWave {
+    from {
+      opacity: 0.9;
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.055, 1.42);
+    }
+  }
+  @keyframes readyPulse {
+    50% {
+      box-shadow: 0 0 24px #77f2a94d;
+    }
+  }
+  @keyframes flicker {
+    20% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-21px) scale(1.3);
+    }
+  }
+  @keyframes nudge {
+    50% {
+      transform: translate(5px, -3px);
+    }
+  }
+  @keyframes rideThrough {
+    from {
+      left: -6%;
+      bottom: 3px;
+    }
+    to {
+      left: 100%;
+      bottom: 3px;
+    }
+  }
+  @keyframes entryIn {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+  @keyframes trace {
+    from {
+      stroke-dashoffset: 190;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes stampIn {
+    from {
+      opacity: 0;
+      transform: scale(1.6) rotate(-12deg);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sparks {
+    display: none;
+  }
+  #contacts .entryBox :is(input, textarea, label),
+  #contacts button.cta {
+    transition: none;
+    transform: none;
+  }
+  #contacts
+    .entryBox
+    :is(input, textarea):is(:focus, :not(:placeholder-shown))
+    ~ label {
+    transform: translateY(-13px) scale(0.8);
+  }
+}
