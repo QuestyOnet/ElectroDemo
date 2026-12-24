@@ -118,6 +118,9 @@ assert.equal(
 );
 assert.equal(await p.locator("dd").count(), 5);
 assert.equal(await p.locator(".bikeStats dd").count(), 3);
+assert.equal(await p.innerText(".modelColor"), "Оранжевый");
+assert.equal(await p.locator('.partPin[data-viewed="true"]').count(), 0);
+assert.equal(await p.locator(".swipeHint").isVisible(), false);
 for (const [i, file] of ["bike-side", "bike-front", "bike-rear", "bike"].entries()) {
   await p.click('[aria-label="Следующий ракурс"]');
   const image = p.locator("#bikes .inspection img");
@@ -189,9 +192,24 @@ assert.ok(
     .first()
     .evaluate((el) => el === document.activeElement),
 );
+const previews = await p.locator(".models img").evaluateAll((images) =>
+  images.map((img) => [img.src, getComputedStyle(img).filter]),
+);
+assert.equal(new Set(previews.map(([src]) => src)).size, 1);
+assert.equal(new Set(previews.map(([, filter]) => filter)).size, 3);
+await p.locator(".bikeAngles button").nth(1).click();
 await p.click(".models button:last-child");
+assert.equal(await p.innerText(".modelColor"), "Зелёный");
+assert.equal(await p.locator(".partPin").nth(1).getAttribute("data-viewed"), "true");
+assert.equal(await p.getAttribute(".inspection", "data-view"), "bike-side.webp");
+assert.equal(await p.locator(".bikePhoto").evaluate((el) => getComputedStyle(el).filter), previews[2][1]);
 assert.equal(await p.inputValue("#model"), "U2 Pro Demo 2");
 await p.selectOption("#model", { index: 1 });
+assert.equal(await p.innerText(".modelColor"), "Голубой");
+assert.equal(await p.getAttribute(".inspection", "data-view"), "bike-side.webp");
+assert.equal(await p.locator(".bikePhoto").evaluate((el) => getComputedStyle(el).filter), previews[1][1]);
+await p.locator(".bikeAngles button").first().click();
+assert.equal(await p.locator(".partPin").first().getAttribute("data-viewed"), "true");
 assert.equal(await p.innerText(".selectedBike"), "U2 Pro Demo 1");
 await p.locator("#bikes").screenshot({ path: ".runtime/models.png" });
 await p.click(".modes button:last-child");
@@ -330,6 +348,12 @@ await mobile.tap("header .logo");
 await mobile.waitForSelector('.bar .cta[href="#bikes"]');
 await mobile.tap(".bar .cta");
 await mobile.tap(".models button:first-child");
+await mobile.locator(".inspection").scrollIntoViewIfNeeded();
+await mobile.waitForSelector(".swipeHint");
+await mobile.locator(".partPin").first().tap();
+assert.equal(await mobile.locator(".swipeHint").count(), 0);
+await mobile.tap(".inspection .overview");
+assert.equal(await mobile.locator(".partPin").first().getAttribute("data-viewed"), "true");
 await mobile.waitForSelector('.bar .cta[href="#rates"]');
 assert.equal(await mobile.innerText("#bikes .steps [aria-current]"), "Модель");
 await mobile.tap(".bar .cta");

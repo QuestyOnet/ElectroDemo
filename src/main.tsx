@@ -7,6 +7,7 @@ import { createRoot } from "react-dom/client";
 import { motion, MotionConfig, AnimatePresence } from "motion/react";
 import {
   ArrowUp,
+  Check,
   Menu,
   X,
   MapPin,
@@ -15,7 +16,7 @@ import {
   Layers,
   Clock,
 } from "lucide-react";
-import { brand, content, links, models, specs, type Copy } from "./content";
+import { brand, content, links, modelColors, models, specs, type Copy } from "./content";
 import BikeDetails from "./BikeDetails";
 import Booking from "./Booking";
 import Collection, { Office } from "./Collection";
@@ -27,6 +28,7 @@ import "./city.css";
 import "./glass.css";
 import "./lights.css";
 import "./mobile.css";
+import "./modelExtras.css";
 
 function Logo() {
   return (
@@ -166,6 +168,7 @@ function Showcase({
   t: Copy;
   offer: ReturnType<typeof useOffer>;
 }) {
+  const color = modelColors[offer.bike];
   return (
     <motion.section {...appear} id="bikes" className="split">
       <div className="modelIntro">
@@ -179,15 +182,27 @@ function Showcase({
           {models.map((m) => (
             <button
               key={m}
+              aria-description={modelColors[m].name}
               aria-pressed={offer.bike === m}
               onClick={() => offer.choose(m)}
             >
-              {m.replace("Wenbox ", "")}
+              <img
+                loading="lazy"
+                alt=""
+                data-model={m}
+                src={import.meta.env.BASE_URL + "bike.webp"}
+              />
+              {offer.bike === m && <Check size={18} strokeWidth={3} aria-hidden />}
+              <span>{m.replace("Wenbox ", "")}</span>
             </button>
           ))}
         </div>
+        <div className="modelColor" role="status">
+          <span aria-hidden="true" style={{ backgroundColor: color.swatch }} />
+          {color.name}
+        </div>
       </div>
-      <BikeDetails key={offer.bike} model={offer.bike} />
+      <BikeDetails model={offer.bike} />
       <div className="modelInfo">
         <p>{t.description}</p>
         <div className="specs">
@@ -199,7 +214,10 @@ function Showcase({
           >
             {[0, 4].map((i) => (
               <div className="flex justify-between" key={i}>
-                <dt>{t.spec[i]}</dt>
+                <dt>
+                  {t.spec[i]}
+                  {i === 0 && <span className="batteryScale" aria-hidden="true" />}
+                </dt>
                 <dd>{specs[i]}</dd>
               </div>
             ))}

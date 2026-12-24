@@ -1,6 +1,11 @@
 export const brand = "DEMO",
   model = "Wenbox U2 Pro";
-export const models = [model, "U2 Pro Demo 1", "U2 Pro Demo 2"];
+export const modelColors: Record<string, { name: string; swatch: string }> = {
+  [model]: { name: "Оранжевый", swatch: "#ff812e" },
+  "U2 Pro Demo 1": { name: "Голубой", swatch: "#16baff" },
+  "U2 Pro Demo 2": { name: "Зелёный", swatch: "#4bce47" },
+};
+export const models = Object.keys(modelColors);
 export const specs = [
   "60 В · 45 А·ч",
   "до 95-100 км",

@@ -1,7 +1,9 @@
 import { useEffect, useState, useRef, useLayoutEffect } from "react";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Hand, Plus, X } from "lucide-react";
+import { useInView } from "motion/react";
 import "./bike.css";
 import { BikeStats } from "./BikeStats";
+import { model as baseModel } from "./content";
 
 const sourceSize = 1254;
 const cropSize = Math.round(sourceSize / 2.15);
@@ -32,13 +34,13 @@ const overview = [
     x: 81,
     y: 52,
     title: "Задняя подвеска",
-    text: "Оранжевая пружина смягчает удары, когда заднее колесо проходит неровности",
+    text: "Пружина смягчает удары, когда заднее колесо проходит неровности",
   },
   {
     x: 29,
     y: 71,
     title: "Дисковый тормоз",
-    text: "При торможении колодки внутри оранжевого суппорта сжимают диск",
+    text: "При торможении колодки внутри суппорта сжимают диск",
   },
 ];
 
@@ -54,7 +56,7 @@ const angles = [
       { x: 54, y: 51, title: "Бардачок U2", text: "На боковой панели под сиденьем видна маркировка U2 Pro" },
       { ...overview[1], x: 55, y: 38 },
       { ...overview[2], x: 80, y: 57 },
-      { x: 33, y: 57, title: "Защитная дуга", text: "Оранжевая дуга огибает боковую панель и переходит в нижнюю опору" },
+      { x: 33, y: 57, title: "Защитная дуга", text: "Дуга огибает боковую панель и переходит в нижнюю опору" },
     ],
   },
   {
@@ -80,15 +82,47 @@ const angles = [
 export default function BikeDetails({ model }: { model: string }) {
   const [angle, setAngle] = useState(0);
   const [index, select] = useState(-1);
+  const [hintDismissed, dismissHint] = useState(false);
+  const photoArea = useRef<HTMLDivElement>(null);
+  const inView = useInView(photoArea, { once: true, amount: 0.6 });
+  useEffect(() => {
+    if (!inView || hintDismissed || !matchMedia("(any-pointer: coarse)").matches) return;
+    const timer = window.setTimeout(() => dismissHint(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, [inView, hintDismissed]);
   function showAngle(next: number) {
     select(-1);
     setAngle(next);
   }
   const view = angles[angle];
   return (
-    <figure className="bikeDetails">
-      <Inspection view={view} model={model} index={index} select={select}
-        rotate={(step) => showAngle((angle + step + angles.length) % angles.length)} />
+    <figure className="bikeDetails" onPointerDown={() => dismissHint(true)} onKeyDown={() => dismissHint(true)}>
+      <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
+        <defs>
+          {(["blue", "green"] as const).map((paint) => (
+            <filter key={paint} id={`paint-${paint}`} colorInterpolationFilters="sRGB">
+              {/* Orange paint has more green than blue. Keep neutral parts and red lights intact. */}
+              <feColorMatrix
+                type="matrix"
+                values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 10 -10 0 -0.12"
+                result="paintMask"
+              />
+              <feColorMatrix in="SourceGraphic" type="hueRotate" values={paint === "blue" ? "183" : "107"} />
+              <feComposite in2="paintMask" operator="in" />
+              <feComposite in2="SourceGraphic" operator="atop" />
+            </filter>
+          ))}
+        </defs>
+      </svg>
+      <div className="inspectionArea" ref={photoArea}>
+        <Inspection view={view} model={model} index={index} select={select}
+          rotate={(step) => showAngle((angle + step + angles.length) % angles.length)} />
+        {inView && !hintDismissed && (
+          <span className="swipeHint" aria-hidden="true">
+            <ChevronLeft size={15} /><Hand size={21} /><ChevronRight size={15} />
+          </span>
+        )}
+      </div>
       <div className="bikeAngles" role="group" aria-label="Ракурс велосипеда">
         {angles.map(({ title }, i) => (
           <button type="button" key={title} aria-pressed={angle === i} onClick={() => showAngle(i)}>
@@ -119,8 +153,14 @@ function Inspection({ view, model, index, select, rotate }: {
   const lastPin = useRef<HTMLButtonElement | null>(null);
   const close = useRef<HTMLButtonElement>(null);
   const part = parts[index];
+  const [viewed, setViewed] = useState(() => new Set<string>());
+  function openPart(next: number) {
+    const title = parts[next].title;
+    setViewed((previous) => previous.has(title) ? previous : new Set(previous).add(title));
+    select(next);
+  }
   function move(step: number) {
-    if (part) select((index + step + parts.length) % parts.length);
+    if (part) openPart((index + step + parts.length) % parts.length);
     else rotate(step);
   }
   const photo = useRef<HTMLImageElement>(null);
@@ -204,6 +244,7 @@ function Inspection({ view, model, index, select, rotate }: {
       <div
         className={settled && enhanced ? "inspection enhanced" : "inspection"}
         data-view={file}
+        data-model={model}
         onTouchStart={(e) => {
           const point = e.touches[0];
           swipe.current =
@@ -224,6 +265,9 @@ function Inspection({ view, model, index, select, rotate }: {
             move(dx < 0 ? 1 : -1);
         }}
       >
+        <div key={model} className="bikeStudio" aria-hidden="true">
+          <span>{baseModel.replace("Wenbox ", "")}</span>
+        </div>
         <div className="bikePhoto">
           <img
             key={file}
@@ -264,6 +308,8 @@ function Inspection({ view, model, index, select, rotate }: {
               top: (original ? y : 5 + y * 0.9) + "%",
             }}
             hidden={!!part}
+            data-viewed={viewed.has(title)}
+            aria-description={viewed.has(title) ? "Уже просмотрено" : undefined}
             aria-label={title + " крупным планом"}
             onPointerEnter={(e) => {
               if (e.pointerType === "mouse") setPreview(i);
@@ -276,7 +322,7 @@ function Inspection({ view, model, index, select, rotate }: {
             onClick={(e) => {
               setPreview(-1);
               lastPin.current = e.currentTarget;
-              select(i);
+              openPart(i);
             }}
           >
             <Plus size={16} />

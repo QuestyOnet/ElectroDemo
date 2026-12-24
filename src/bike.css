@@ -1,4 +1,5 @@
 .bikeDetails {
+  container-type: inline-size;
   width: 100%;
   min-width: 0;
   align-self: center;
@@ -14,9 +15,50 @@
   overflow: hidden;
   aspect-ratio: 1;
   border-radius: 24px;
+}
+.bikeStudio {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.bikeStudio::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background:
-    radial-gradient(ellipse 40% 46% at 58% 47%, #ffb07018, transparent 100%),
-    radial-gradient(ellipse 42% 6% at 48% var(--ground), #000b, transparent);
+    radial-gradient(ellipse 37% 5% at 50% var(--ground), #080707ad, transparent),
+    radial-gradient(ellipse 49% 10% at 50% var(--ground), #ffa15b69, transparent),
+    radial-gradient(ellipse 48% 54% at 51% 47%, #ed853e52, transparent),
+    linear-gradient(125deg, transparent 30%, #ffb5731c 52%, transparent 68%);
+  mask-image: radial-gradient(ellipse 63% 63%, black 57%, transparent 82%);
+}
+.bikeStudio span {
+  display: block;
+  margin-top: 6%;
+  font: 600 26cqw/1 Manrope, sans-serif;
+  letter-spacing: -.04em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: transparent;
+  background: linear-gradient(#ffce9e52, #ffab680c);
+  background-clip: text;
+}
+.inspection:has(.partPin[hidden]) .bikeStudio {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bikeStudio {
+    transition: opacity .3s;
+  }
+  .bikeStudio,
+  .bikePhoto {
+    animation: studioReveal .55s ease-out;
+  }
+  @keyframes studioReveal {
+    from { opacity: .15; }
+  }
 }
 .inspection img {
   display: block;
@@ -93,6 +135,8 @@
   font-size: clamp(12px, 1vw, 14px);
 }
 .bikeStats svg {
+  width: 23px;
+  height: 23px;
   margin: 0 auto 6px;
   color: #ffab66;
 }
@@ -100,14 +144,15 @@
   margin-top: 4px;
   text-align: center;
   color: #fafafa;
-  font: 500 clamp(13px, 3.6vw, 18px) Onest, sans-serif;
+  font: 600 clamp(13px, 4.2cqw, 22px) Manrope, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 .partLight {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: center / contain no-repeat;
-  filter: brightness(1.7) saturate(1.25) drop-shadow(0 0 7px #ff983d99);
+  filter: var(--paint,) brightness(1.7) saturate(1.25) drop-shadow(0 0 7px #ff983d99);
 }
 .bikeDetails button {
   display: grid;
@@ -232,6 +277,18 @@
 .inspection:has(.partPin[hidden])::before,
 .inspection:has(.partPin[hidden])::after {
   opacity: 0;
+}
+.models img[data-model="U2 Pro Demo 1"],
+.inspection[data-model="U2 Pro Demo 1"] {
+  --paint: url("#paint-blue");
+}
+.models img[data-model="U2 Pro Demo 2"],
+.inspection[data-model="U2 Pro Demo 2"] {
+  --paint: url("#paint-green");
+}
+.models img,
+.bikePhoto {
+  filter: var(--paint, none);
 }
 .bikePhoto {
   position: absolute;
