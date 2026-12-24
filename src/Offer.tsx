@@ -9,7 +9,7 @@ import {
   useReducedMotion,
 } from "motion/react";
 import { ArrowUpRight, MessagesSquare, X } from "lucide-react";
-import { content, models, rental, plans, downPayment } from "./content";
+import { content, modelColors, models, rental, plans, downPayment } from "./content";
 const cost = (plan: (typeof plans)[number]) =>
   downPayment + plan.pay * plan.weeks;
 const baseCost = Math.min(...plans.map(cost));
@@ -41,8 +41,25 @@ const calendar = new Intl.DateTimeFormat("ru-RU", {
   year: "numeric",
 });
 const money = (n: number) => Math.round(n).toLocaleString("ru-RU") + " ₽";
+const colorKey = "wenbox.u2.color";
+function savedBike() {
+  try {
+    const color = localStorage.getItem(colorKey);
+    return models.find((name) => modelColors[name].id === color) ?? models[0];
+  } catch {
+    return models[0];
+  }
+}
 export function useOffer() {
-  const [bike, choose] = useState(models[0]);
+  const [bike, setBike] = useState(savedBike);
+  function choose(name: string) {
+    setBike(name);
+    try {
+      localStorage.setItem(colorKey, modelColors[name].id);
+    } catch {
+      // Storage may be disabled. Keep the selection for this page.
+    }
+  }
   const [buy, mode] = useState(false),
     [id, setId] = useState(0),
     [days, setDays] = useState(1),

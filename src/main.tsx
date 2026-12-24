@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { brand, content, links, modelColors, models, specs, type Copy } from "./content";
 import BikeDetails from "./BikeDetails";
+import { StatValue } from "./BikeStats";
 import Booking from "./Booking";
 import Collection, { Office } from "./Collection";
 import "@fontsource/manrope/400.css";
@@ -29,6 +30,7 @@ import "./glass.css";
 import "./lights.css";
 import "./mobile.css";
 import "./modelExtras.css";
+import "./tilt.css";
 
 function Logo() {
   return (
@@ -161,6 +163,23 @@ const appear = {
   whileInView: "show",
   viewport: { once: true, amount: 0.12 },
 };
+function tiltCard(event: React.PointerEvent<HTMLButtonElement>) {
+  const { currentTarget: card, pointerType, clientX, clientY } = event;
+  if (pointerType !== "mouse" && event.type !== "pointerdown") return;
+  const rect = card.getBoundingClientRect();
+  const axis = (v: number) => Math.min(1, Math.max(-1, v * 2 - 1));
+  const x = axis((clientX - rect.left) / rect.width);
+  const y = axis((clientY - rect.top) / rect.height);
+  const limit = pointerType === "mouse" ? 6 : 3;
+  card.style.setProperty("--rx", -y * limit + "deg");
+  card.style.setProperty("--ry", x * limit + "deg");
+  card.style.setProperty("--shine-x", 50 + x * 50 + "%");
+  card.style.setProperty("--shift", x * 3 + "px");
+}
+function releaseCard({ currentTarget }: React.PointerEvent<HTMLButtonElement>) {
+  for (const prop of ["--rx", "--ry", "--shine-x", "--shift"])
+    currentTarget.style.removeProperty(prop);
+}
 function Showcase({
   t,
   offer,
@@ -184,16 +203,21 @@ function Showcase({
               key={m}
               aria-description={modelColors[m].name}
               aria-pressed={offer.bike === m}
+              onPointerMove={tiltCard}
+              onPointerDown={tiltCard}
+              onPointerUp={releaseCard}
+              onPointerCancel={releaseCard}
+              onPointerLeave={releaseCard}
               onClick={() => offer.choose(m)}
             >
               <img
                 loading="lazy"
                 alt=""
-                data-model={m}
+                data-model={modelColors[m].id}
                 src={import.meta.env.BASE_URL + "bike.webp"}
               />
               {offer.bike === m && <Check size={18} strokeWidth={3} aria-hidden />}
-              <span>{m.replace("Wenbox ", "")}</span>
+              <span>{m}</span>
             </button>
           ))}
         </div>
@@ -207,21 +231,17 @@ function Showcase({
         <p>{t.description}</p>
         <div className="specs">
           <h3>{offer.bike}</h3>
-          <motion.dl
-            key={offer.bike}
-            initial={{ opacity: 0.5 }}
-            animate={{ opacity: 1 }}
-          >
+          <dl>
             {[0, 4].map((i) => (
               <div className="flex justify-between" key={i}>
                 <dt>
                   {t.spec[i]}
                   {i === 0 && <span className="batteryScale" aria-hidden="true" />}
                 </dt>
-                <dd>{specs[i]}</dd>
+                <StatValue value={specs[i]} />
               </div>
             ))}
-          </motion.dl>
+          </dl>
         </div>
         <Book t={t} />
       </div>

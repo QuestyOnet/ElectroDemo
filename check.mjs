@@ -119,6 +119,8 @@ assert.equal(
 assert.equal(await p.locator("dd").count(), 5);
 assert.equal(await p.locator(".bikeStats dd").count(), 3);
 assert.equal(await p.innerText(".modelColor"), "Оранжевый");
+assert.equal(await p.locator(".statValue").count(), 5);
+await p.click(".nightToggle");
 assert.equal(await p.locator('.partPin[data-viewed="true"]').count(), 0);
 assert.equal(await p.locator(".swipeHint").isVisible(), false);
 for (const [i, file] of ["bike-side", "bike-front", "bike-rear", "bike"].entries()) {
@@ -127,8 +129,12 @@ for (const [i, file] of ["bike-side", "bike-front", "bike-rear", "bike"].entries
   await image.evaluate((img) => img.decode());
   assert.ok((await image.getAttribute("src")).endsWith(file + ".webp"));
   assert.equal(await p.locator(".partPin:visible").count(), 4);
+  assert.equal(await p.getAttribute(".inspection", "data-night"), "true");
+  assert.equal(await p.locator(".bikeReflection").count(), 1);
   if (file !== "bike") {
     await p.locator(".partPin").first().click();
+    assert.equal(await p.getAttribute(".inspection", "data-night"), "false");
+    assert.equal(await p.locator(".bikeReflection").count(), 0);
     if (i === 0) assert.match(await p.innerText(".partControls"), /Бардачок U2/);
     await p.waitForSelector(".inspection.enhanced");
     await p.keyboard.press("ArrowRight");
@@ -138,6 +144,7 @@ for (const [i, file] of ["bike-side", "bike-front", "bike-rear", "bike"].entries
     assert.equal(await p.locator(".partPin:visible").count(), 4);
   }
 }
+await p.click(".nightToggle");
 assert.equal(await p.locator("#rates #contacts").count(), 1);
 assert.equal(await p.locator(".seatLink").innerText(), "");
 const charging = p.locator(".faq details").filter({ hasText: "Где заряжать аккумулятор?" });
@@ -203,14 +210,16 @@ assert.equal(await p.innerText(".modelColor"), "Зелёный");
 assert.equal(await p.locator(".partPin").nth(1).getAttribute("data-viewed"), "true");
 assert.equal(await p.getAttribute(".inspection", "data-view"), "bike-side.webp");
 assert.equal(await p.locator(".bikePhoto").evaluate((el) => getComputedStyle(el).filter), previews[2][1]);
-assert.equal(await p.inputValue("#model"), "U2 Pro Demo 2");
+assert.equal(await p.inputValue("#model"), "U2 Pro Forest");
+assert.equal(await p.evaluate(() => localStorage.getItem("wenbox.u2.color")), "green");
 await p.selectOption("#model", { index: 1 });
 assert.equal(await p.innerText(".modelColor"), "Голубой");
 assert.equal(await p.getAttribute(".inspection", "data-view"), "bike-side.webp");
 assert.equal(await p.locator(".bikePhoto").evaluate((el) => getComputedStyle(el).filter), previews[1][1]);
 await p.locator(".bikeAngles button").first().click();
 assert.equal(await p.locator(".partPin").first().getAttribute("data-viewed"), "true");
-assert.equal(await p.innerText(".selectedBike"), "U2 Pro Demo 1");
+assert.equal(await p.innerText(".selectedBike"), "U2 Pro Ocean");
+assert.equal(await p.evaluate(() => localStorage.getItem("wenbox.u2.color")), "blue");
 await p.locator("#bikes").screenshot({ path: ".runtime/models.png" });
 await p.click(".modes button:last-child");
 for (const [i, total] of ["130000", "135000", "142000"].entries()) {

@@ -1,9 +1,9 @@
 import { useEffect, useState, useRef, useLayoutEffect } from "react";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Hand, Plus, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Hand, Moon, Plus, Sun, X } from "lucide-react";
 import { useInView } from "motion/react";
 import "./bike.css";
 import { BikeStats } from "./BikeStats";
-import { model as baseModel } from "./content";
+import { model as baseModel, modelColors } from "./content";
 
 const sourceSize = 1254;
 const cropSize = Math.round(sourceSize / 2.15);
@@ -143,6 +143,7 @@ function Inspection({ view, model, index, select, rotate }: {
   rotate: (step: number) => void;
 }) {
   const { parts, file } = view;
+  const [night, setNight] = useState(false);
   const src = import.meta.env.BASE_URL + file;
   const original = view === angles[0];
   const alt = original
@@ -244,7 +245,8 @@ function Inspection({ view, model, index, select, rotate }: {
       <div
         className={settled && enhanced ? "inspection enhanced" : "inspection"}
         data-view={file}
-        data-model={model}
+        data-model={modelColors[model].id}
+        data-night={night && !part}
         onTouchStart={(e) => {
           const point = e.touches[0];
           swipe.current =
@@ -266,8 +268,13 @@ function Inspection({ view, model, index, select, rotate }: {
         }}
       >
         <div key={model} className="bikeStudio" aria-hidden="true">
-          <span>{baseModel.replace("Wenbox ", "")}</span>
+          <span>{baseModel}</span>
         </div>
+        {!part && (
+          <div className="bikeReflection" aria-hidden="true">
+            <div style={{ backgroundImage: `url("${src}")` }} />
+          </div>
+        )}
         <div className="bikePhoto">
           <img
             key={file}
@@ -297,6 +304,19 @@ function Inspection({ view, model, index, select, rotate }: {
               maskImage: `radial-gradient(ellipse ${parts[preview].title === overview[1].title ? "21% 10%" : "13% 14%"} at ${parts[preview].x}% ${parts[preview].y}%, black 47%, transparent)`,
             }}
           />
+        )}
+        <div className="nightBeam" aria-hidden="true" />
+        {!part && (
+          <button
+            type="button"
+            className="nightToggle"
+            aria-label="Ночной режим"
+            aria-pressed={night}
+            title={night ? "Вернуть студийный свет" : "Включить ночной режим"}
+            onClick={() => setNight(!night)}
+          >
+            {night ? <Sun size={21} /> : <Moon size={20} />}
+          </button>
         )}
         {parts.map(({ x, y, title }, i) => (
           <button

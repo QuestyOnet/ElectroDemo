@@ -1,0 +1,24 @@
+.models button {
+  transform: perspective(600px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--s, 1));
+  transition: transform 0.2s ease-out;
+}
+.models button:active {
+  --s: 0.97;
+}
+.models button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--shine-x, -100%) 25%, rgba(255, 255, 255, 0.15), transparent 60%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .models button img {
+    translate: var(--shift, 0) 0;
+    transition: translate .2s, transform .35s ease-out, opacity .25s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .models button { transition: none; transform: none; }
+  .models button::after { display: none; }
+}
