@@ -286,8 +286,9 @@ export function Hero({ t }: { t: Copy }) {
           </span>
         </motion.div>
         <h1>
-          {t.headline.map((line) => (
+          {t.headline.map((line, index) => (
             <motion.span key={line} variants={reveal}>
+              {index > 0 && " "}
               {line}
               {line === t.headline[2] && (
                 <svg

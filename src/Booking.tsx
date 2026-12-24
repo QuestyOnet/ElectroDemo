@@ -1,7 +1,7 @@
 import { Summary, Pricing, today, type Offer } from "./Offer";
 import { useEffect, useState, type FormEvent } from "react";
 import { motion } from "motion/react";
-import { LoaderCircle, ArrowUpRight, Check } from "lucide-react";
+import { LoaderCircle, ArrowUpRight, ArrowDown, Check } from "lucide-react";
 import { type Copy } from "./content";
 const names = ["name", "tel", "email", "comments"];
 export default function Booking({ t, offer: o }: { t: Copy; offer: Offer }) {
@@ -124,14 +124,14 @@ export default function Booking({ t, offer: o }: { t: Copy; offer: Offer }) {
           )}
         </div>
         {state === "done" ? (
-          <button
-            key="edit"
-            type="button"
-            className="cta"
-            onClick={() => change("idle")}
-          >
-            {t.edit}
-          </button>
+          <div className="bookingNext">
+            <a className="cta" href="#office">
+              Посмотреть офис <ArrowDown size={18} />
+            </a>
+            <button type="button" onClick={() => change("idle")}>
+              {t.edit}
+            </button>
+          </div>
         ) : (
           <button
             key="submit"

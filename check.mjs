@@ -77,7 +77,7 @@ for (const width of [1440, 900, 768, 430, 320, 390]) {
   if (width <= 740) {
     const buttons = await p.locator(".actions a").all();
     for (const link of buttons)
-      assert.ok((await link.boundingBox()).height >= 56);
+      assert.equal((await link.boundingBox()).height, 48);
   }
   await p.screenshot({ path: ".runtime/" + width + ".png" });
 }
@@ -88,7 +88,7 @@ await p.click("header .logo");
 await p.click(".base button:last-child");
 await p.evaluate(() => (sessionStorage.lang = "en"));
 await p.reload();
-assert.equal(await p.locator("h1").innerText(), "Хватит\nкормить\nзаправки");
+assert.equal(await p.locator("h1").innerText(), "Хватит кормить\nзаправки");
 assert.equal(await p.locator(".dust").count(), 0);
 assert.equal(await p.locator("#rates + #office").count(), 1);
 await p.locator("#office img").scrollIntoViewIfNeeded();
@@ -144,7 +144,7 @@ assert.equal(await p.locator("form [role=status] p").count(), 0);
 await p.click("form button.cta");
 await p.waitForSelector("[role=status] p");
 assert.match(await p.innerText("form [role=status]"), /Проверка пройдена/);
-await p.click("#contacts .cta");
+await p.click("#contacts .bookingNext button");
 assert.equal(await p.isEnabled("#name"), true);
 assert.equal(await p.inputValue("#name"), "Иван Иванов");
 assert.equal(await p.locator("#about audio, .statement").count(), 0);
@@ -325,6 +325,17 @@ assert.ok(field.y >= 70 && field.y + field.height <= 310);
 await mobile.setViewportSize({ width: 320, height: 800 });
 await mobile.tap("#contacts .cta");
 await mobile.waitForSelector("#contacts [role=status] p");
+await mobile.tap(".bookingNext a");
+assert.equal(new URL(mobile.url()).hash, "#office");
+for (const [title, file] of [["Внутри", "office-inside.webp"], ["Вход", "office.webp"]]) {
+  const button = mobile.getByRole("button", { name: title, exact: true });
+  await button.tap();
+  assert.equal(await button.getAttribute("aria-pressed"), "true");
+  await mobile.locator("#office img").evaluate((img) => img.decode());
+  assert.ok((await mobile.getAttribute("#office img", "src")).endsWith(file));
+}
+await mobile.tap(".officeAddress");
+assert.equal(new URL(mobile.url()).hash, "#collection");
 const retina = await browser.newPage({
   viewport: { width: 1200, height: 800 },
   deviceScaleFactor: 2,

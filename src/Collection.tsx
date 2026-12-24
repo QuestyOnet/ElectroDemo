@@ -1,18 +1,41 @@
 import { ArrowUpRight, MapPin } from "lucide-react";
+import { useState } from "react";
 import { content } from "./content";
 import "./collection.css";
 
 const address = content.city + ", " + content.address;
 const route = `https://yandex.ru/maps/?mode=routes&rtext=~${content.pickupCoordinates}&rtt=pd`;
 
+const views = [
+  { title: "Вход", file: "office.webp", alt: "Вход в офис DEMO с улицы, слева от двери стоят два электровелосипеда" },
+  { title: "Внутри", file: "office-inside.webp", alt: "Внутри офиса DEMO слева стойка администратора, справа электровелосипеды" },
+];
+
 export function Office() {
+  const [view, setView] = useState(views[0]);
   return (
     <section id="office" aria-labelledby="office-title">
+      <a className="officeAddress" href="#collection">
+        <MapPin size={18} /> {content.address} <ArrowUpRight size={16} />
+      </a>
       <h2 id="office-title">Наш офис</h2>
+      <p>Перед поездкой согласуй время выдачи с менеджером.</p>
+      <div className="officeViews" role="group" aria-label="Вид офиса">
+        {views.map((item) => (
+          <button
+            type="button"
+            key={item.file}
+            aria-pressed={item === view}
+            onClick={() => setView(item)}
+          >
+            {item.title}
+          </button>
+        ))}
+      </div>
       <figure>
         <img
-          src={import.meta.env.BASE_URL + "office.webp"}
-          alt="Вход в офис DEMO с улицы, слева от двери стоят два электровелосипеда"
+          src={import.meta.env.BASE_URL + view.file}
+          alt={view.alt}
           width={1536}
           height={1024}
           loading="lazy"
