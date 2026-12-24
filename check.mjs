@@ -5,19 +5,23 @@ const server = await preview({
   preview: { host: "127.0.0.1", port: 4219, strictPort: true },
 });
 const browser = await chromium.launch({ channel: "chrome" });
+const baseURL = "http://127.0.0.1:4219";
+const errors = [];
+browser.on("context", (context) => {
+  context.on("weberror", (event) => errors.push(event.error().message));
+  context.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+});
 const p = await browser.newPage({
   deviceScaleFactor: 0.6,
   reducedMotion: "reduce",
 });
 p.setDefaultTimeout(15000);
-const errors = [];
-p.on("pageerror", (e) => errors.push(e.message));
-p.on("console", (m) => {
-  if (m.type() === "error") errors.push(m.text());
-});
 await p.emulateMedia({ reducedMotion: "no-preference" });
-await p.goto("http://127.0.0.1:4219");
+await p.goto(baseURL);
 await p.waitForSelector(".frame-0 img");
+assert.equal(await p.locator("header .logo").evaluate((el) => getComputedStyle(el).animationName), "glint");
 await p.locator(".frame-0 img").evaluate((img) => img.decode());
 
 assert.ok((await p.locator(".frame-0 .stars circle").count()) > 0);
@@ -62,10 +66,6 @@ await p.waitForTimeout(1500);
 for (const width of [1440, 900, 768, 430, 320, 390]) {
   await p.setViewportSize({ width, height: 860 });
   await p.waitForTimeout(300);
-  console.log(
-    width,
-    await p.evaluate(() => document.documentElement.scrollWidth),
-  );
   assert.equal(
     await p.evaluate(() => document.documentElement.scrollWidth),
     width,
@@ -88,8 +88,11 @@ await p.click("header .logo");
 await p.click(".base button:last-child");
 await p.evaluate(() => (sessionStorage.lang = "en"));
 await p.reload();
-assert.equal(await p.locator("h1").innerText(), "Хватит\nкормить\nзаправки.");
-assert.equal(await p.locator(".dust,figcaption").count(), 0);
+assert.equal(await p.locator("h1").innerText(), "Хватит\nкормить\nзаправки");
+assert.equal(await p.locator(".dust").count(), 0);
+assert.equal(await p.locator("#rates + #office").count(), 1);
+await p.locator("#office img").scrollIntoViewIfNeeded();
+await p.locator("#office img").evaluate((image) => image.decode());
 assert.equal(await p.locator(".langs").count(), 0);
 await p.click(".menu");
 await p.click(".drawer a:last-child");
@@ -110,7 +113,7 @@ await p.waitForSelector("#emailError");
 await p.fill("#email", "");
 assert.equal(await p.locator("form [role=alert]").count(), 0);
 assert.equal(
-  await p.locator("figure img").evaluate((el) => getComputedStyle(el).filter),
+  await p.locator("#bikes figure img").evaluate((el) => getComputedStyle(el).filter),
   "none",
 );
 assert.equal(await p.locator("dd").count(), 5);
@@ -127,7 +130,7 @@ assert.equal(
 );
 assert.match(
   await p.innerText(".bill"),
-  /600р в день, оплачивается залог 5 тысяч и первая неделя/,
+  /600\s₽ в день/,
 );
 await p.evaluate(() => {
   document.querySelector("form").requestSubmit();
@@ -140,7 +143,10 @@ await p.waitForTimeout(900);
 assert.equal(await p.locator("form [role=status] p").count(), 0);
 await p.click("form button.cta");
 await p.waitForSelector("[role=status] p");
-console.log(await p.innerText("[role=status]"));
+assert.match(await p.innerText("form [role=status]"), /Проверка пройдена/);
+await p.click("#contacts .cta");
+assert.equal(await p.isEnabled("#name"), true);
+assert.equal(await p.inputValue("#name"), "Иван Иванов");
 assert.equal(await p.locator("#about audio, .statement").count(), 0);
 assert.equal(await p.locator("#about article").count(), 4);
 await p.locator("#about").scrollIntoViewIfNeeded();
@@ -225,17 +231,25 @@ assert.equal(
   "true",
 );
 assert.equal(await p.locator(".faq summary").count(), 7);
+const repair = p.locator(".faq details").filter({ hasText: "Кто оплачивает ремонт?" });
+await repair.locator("summary").click();
+assert.equal(await repair.locator("svg").count(), 4);
+assert.equal(await repair.locator("a").getAttribute("href"), "https://t.me/demo");
+assert.doesNotMatch(await p.locator("main").textContent(), /[—–]|парк/i);
 await p.click(".social>button");
+await p.keyboard.press("Tab");
+assert.equal(await p.locator(".social div button:first-child:focus").count(), 1);
 await p.click(".social div button:last-of-type");
 assert.match(await p.innerText(".social p"), /WhatsApp/);
 await p.keyboard.press("Escape");
+assert.equal(await p.locator(".social > button:focus").count(), 1);
 const mobile = await browser.newPage({
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   isMobile: true,
   reducedMotion: "reduce",
 });
-await mobile.goto("http://127.0.0.1:4219");
+await mobile.goto(baseURL);
 const session = await mobile.context().newCDPSession(mobile);
 for (const [from, to, index] of [
   [275, 95, 1],
@@ -281,6 +295,10 @@ for (const [width, height] of [
 }
 await mobile.setViewportSize({ width: 320, height: 800 });
 await mobile.tap(".menu");
+await mobile.keyboard.press("Tab");
+await mobile.keyboard.press("Escape");
+assert.equal(await mobile.locator(".menu:focus").count(), 1);
+await mobile.tap(".menu");
 await mobile.tap('.drawer a[href="#collection"]');
 assert.equal(new URL(mobile.url()).hash, "#collection");
 await mobile.tap(".bar .cta");
@@ -312,7 +330,7 @@ const retina = await browser.newPage({
   deviceScaleFactor: 2,
   reducedMotion: "reduce",
 });
-await retina.goto("http://127.0.0.1:4219");
+await retina.goto(baseURL);
 for (const index of [0, 1]) {
   if (index) await retina.click(".base button:last-child");
   await retina.waitForFunction(
@@ -324,6 +342,20 @@ for (const index of [0, 1]) {
   await frame.locator(".post0 button").click();
   await frame.locator(".post1 button").click();
 }
+await p.clock.install({ time: new Date("2026-12-31T20:55:00Z") });
+await p.goto("about:blank");
+await p.goto(baseURL + "/#rates");
+await pickupDate.waitFor({ state: "attached" });
+const offset = await p.locator("#rates").evaluate(async (section) => {
+  await document.fonts.ready;
+  const padding = getComputedStyle(document.documentElement).scrollPaddingTop;
+  return section.getBoundingClientRect().top - parseFloat(padding);
+});
+assert.ok(Math.abs(offset) < 2, `Anchor offset: ${offset}`);
+assert.equal(await pickupDate.inputValue(), "2027-01-01");
+await p.clock.fastForward(300000);
+await p.waitForSelector('input[name=start][value="2027-01-02"]', { state: "attached" });
 await browser.close();
-server.httpServer.close();
+await server.close();
 assert.deepEqual(errors, []);
+console.log("Проверки пройдены");

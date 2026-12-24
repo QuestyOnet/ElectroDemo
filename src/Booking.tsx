@@ -21,9 +21,10 @@ export default function Booking({ t, offer: o }: { t: Copy; offer: Offer }) {
     if (state !== "idle") return;
     const form = e.currentTarget,
       data = new FormData(form);
-    const [name, phone, email] = names.map((n) =>
-      String(data.get(n) ?? "").trim(),
-    );
+    const value = (name: string) => String(data.get(name) ?? "").trim();
+    const name = value("name");
+    const phone = value("tel");
+    const email = value("email");
     const invalid = [
       !/^\p{L}[\p{L}’'.-]*(?:\s+\p{L}[\p{L}’'.-]*)+$/u.test(name),
       !/^\+?[\d() -]+$/.test(phone) ||
@@ -76,7 +77,9 @@ export default function Booking({ t, offer: o }: { t: Copy; offer: Offer }) {
               required: i < 2,
               "aria-invalid": bad,
               "aria-describedby": bad ? name + "Error" : undefined,
-              onChange: () => set(errors.filter((x) => x !== name)),
+              onChange: () => {
+                if (bad) set((previous) => previous.filter((x) => x !== name));
+              },
             };
             return (
               <div key={name}>
@@ -121,11 +124,21 @@ export default function Booking({ t, offer: o }: { t: Copy; offer: Offer }) {
           )}
         </div>
         {state === "done" ? (
-          <button type="button" className="cta" onClick={() => change("idle")}>
+          <button
+            key="edit"
+            type="button"
+            className="cta"
+            onClick={() => change("idle")}
+          >
             {t.edit}
           </button>
         ) : (
-          <button className="cta" disabled={state === "busy"}>
+          <button
+            key="submit"
+            type="submit"
+            className="cta"
+            disabled={state === "busy"}
+          >
             {state === "busy" ? (
               <>
                 {t.busy}

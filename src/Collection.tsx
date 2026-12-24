@@ -5,6 +5,24 @@ import "./collection.css";
 const address = content.city + ", " + content.address;
 const route = `https://yandex.ru/maps/?mode=routes&rtext=~${content.pickupCoordinates}&rtt=pd`;
 
+export function Office() {
+  return (
+    <section id="office" aria-labelledby="office-title">
+      <h2 id="office-title">Наш офис</h2>
+      <figure>
+        <img
+          src={import.meta.env.BASE_URL + "office.webp"}
+          alt="Вход в офис DEMO с улицы, слева от двери стоят два электровелосипеда"
+          width={1536}
+          height={1024}
+          loading="lazy"
+        />
+        <figcaption>Визуализация офиса</figcaption>
+      </figure>
+    </section>
+  );
+}
+
 export default function Collection() {
   return (
     <section id="collection" aria-labelledby="collection-title">
@@ -13,11 +31,11 @@ export default function Collection() {
         <ol>
           <li>
             <span>
-              Выбери велосипед и <a href="#rates">тариф</a>.
+              Выбери велосипед и <a href="#rates">тариф</a>
             </span>
           </li>
-          <li>Согласуй время получения с менеджером.</li>
-          <li>Приезжай с паспортом и забирай велосипед.</li>
+          <li>Согласуй время получения с менеджером</li>
+          <li>Приезжай с оригиналом паспорта и забирай велосипед</li>
         </ol>
       </div>
       <div className="collectionMap">

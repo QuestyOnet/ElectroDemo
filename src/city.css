@@ -2,34 +2,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
   border-radius: 30px;
   border: 1px solid #ffffff44;
   background: #0a0a0ae0;
-  min-width: 40px;
-  height: 40px;
-}
-.base {
-  padding-right: 60px;
 }
 .social {
-  position: fixed;
-  right: var(--pad);
-  bottom: 4.7vh;
+  position: relative;
   z-index: 9;
   display: flex;
-  gap: 14px;
-}
-.social > button {
-  width: 48px;
-  height: 48px;
-}
-.social > a {
-  display: none;
 }
 .social > div {
   position: absolute;
-  bottom: 62px;
+  top: 58px;
   right: 0;
   width: 235px;
   padding: 18px;
@@ -99,13 +83,31 @@
 .faq details {
   border-bottom: 1px solid #333;
 }
-.faq a {
-  text-decoration: underline;
-}
 .faq p {
   padding: 0 0 24px;
   max-width: 70ch;
   font-size: 16px;
+}
+.repairContacts {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.repairContacts svg {
+  width: 32px;
+  height: 32px;
+}
+.repairContacts a {
+  min-height: 44px;
+  color: #ffb47c;
+  text-underline-offset: 4px;
+}
+@media (max-width: 740px) {
+  .repairContacts {
+    justify-content: center;
+  }
 }
 @media (max-width: 1050px) {
   nav {
@@ -113,32 +115,6 @@
   }
   .bar {
     font-size: 12px;
-  }
-}
-@media (max-width: 850px) {
-  .social > a {
-    display: flex;
-    height: 48px;
-  }
-  .social {
-    bottom: 20px;
-  }
-  footer {
-    padding-right: 0;
-    margin-bottom: 85px;
-  }
-}
-@media (max-width: 740px) {
-  .base {
-    padding-right: 52px;
-  }
-  .social > button {
-    height: 42px;
-    width: 42px;
-  }
-  .bill .cta {
-    font-size: 13px;
-    padding: 0 16px;
   }
 }
 #home.offscreen * {

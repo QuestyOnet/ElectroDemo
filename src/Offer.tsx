@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { useMenu } from "./useMenu";
 import {
   motion,
   useMotionValue,
@@ -12,6 +13,10 @@ const cost = (plan: (typeof plans)[number]) =>
   downPayment + plan.pay * plan.weeks;
 const baseCost = Math.min(...plans.map(cost));
 const day = 86400000;
+const moscowDate = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Europe/Moscow",
+});
+export const today = () => moscowDate.format(new Date());
 const plural = new Intl.PluralRules("ru");
 function quantity(count: number, one: string, few: string, many: string) {
   const unit = plural.select(count);
@@ -24,7 +29,9 @@ function buyoutTerm(weeks: number) {
   return [
     months && quantity(months, "месяц", "месяца", "месяцев"),
     remainder && quantity(remainder, "день", "дня", "дней"),
-  ].filter(Boolean).join(" ");
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 const calendar = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "UTC",
@@ -40,9 +47,15 @@ export function useOffer() {
     [days, setDays] = useState(1),
     [base, update] = useState(today);
   useEffect(() => {
-    const id = setInterval(() => update(today()), 15000);
-    return () => clearInterval(id);
-  }, []);
+    const refresh = () => update(today());
+    const midnight = Date.parse(base + "T00:00:00+03:00") + day;
+    const timer = window.setTimeout(refresh, midnight - Date.now());
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [base]);
   const date = new Date(Date.parse(base) + days * day)
     .toISOString()
     .slice(0, 10);
@@ -51,13 +64,12 @@ export function useOffer() {
     deposit = buy ? downPayment : rental.deposit,
     due = buy ? deposit : deposit + weekly,
     total = cost(plan);
-  const end =
-    buy && date
-      ? new Date(Date.parse(date) + plan.weeks * 7 * day).toLocaleDateString(
-          "ru-RU",
-          { timeZone: "UTC" },
-        )
-      : "";
+  const end = buy
+    ? new Date(Date.parse(date) + plan.weeks * 7 * day).toLocaleDateString(
+        "ru-RU",
+        { timeZone: "UTC" },
+      )
+    : "";
   return {
     bike,
     choose,
@@ -118,7 +130,7 @@ export function Summary({ o }: { o: Offer }) {
           <div className="premium">
             Переплата<b>{money(o.total - baseCost)}</b>
           </div>
-          <p>Сравнение с самым дешёвым выкупом за {money(baseCost)}.</p>
+          <p>Сравнение с самым дешёвым выкупом за {money(baseCost)}</p>
           <details className="schedule">
             <summary>График платежей</summary>
             <ol tabIndex={0} aria-label="Еженедельные платежи">
@@ -139,14 +151,19 @@ export function Summary({ o }: { o: Offer }) {
             <span style={{ width: (100 * o.deposit) / o.total + "%" }} />
           </div>
           <p>
-            Взнос входит в стоимость. Первый платёж через неделю после выдачи.
-            {o.end && " Последний платёж — " + o.end + "."}
+            Взнос входит в стоимость
+            <br />
+            Первый платёж - через неделю после выдачи
+            <br />
+            Последний платёж - {o.end}
           </p>
         </>
       ) : (
         <p>
-          {rental.daily}р в день, оплачивается залог {rental.deposit / 1000}{" "}
-          тысяч и первая неделя
+          {money(rental.daily)} в день
+          <br />
+          При получении вы вносите залог {money(o.deposit)} и оплачиваете первую
+          неделю
         </p>
       )}
       <div>
@@ -215,7 +232,7 @@ export function Pricing({
               <small>{buyoutTerm(p.weeks)}</small>
             </span>
             <span>
-              {money(p.pay)} / нед.
+              {money(p.pay)} / нед
               <small>Всего {money(cost(p))}</small>
               <small>
                 {cost(p) === baseCost
@@ -227,16 +244,12 @@ export function Pricing({
         ))}
       <Pickup o={o} />
       {errors.includes("start") && (
-        <small role="alert">Выберите дату начиная с завтра</small>
+        <small role="alert">Выберите дату начиная с завтрашнего дня</small>
       )}
     </div>
   );
 }
-export const today = () =>
-  new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(
-    new Date(),
-  );
-export function Pickup({ o }: { o: Offer }) {
+function Pickup({ o }: { o: Offer }) {
   const labels = ["Завтра", "Послезавтра", "Через 3 дня", "Через 4 дня"];
   return (
     <fieldset className="pickup">
@@ -257,41 +270,116 @@ export function Pickup({ o }: { o: Offer }) {
     </fieldset>
   );
 }
+const telegram = "https://t.me/demo";
+function RepairContacts() {
+  return (
+    <span className="repairContacts">
+      <a
+        href={telegram}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Telegram @demo"
+      >
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="16" fill="#229ed9" />
+          <path
+            fill="white"
+            d="M6 15.3 24 8c1-.4 1.5.2 1.2 1.7L22.4 23c-.2 1.2-.9 1.5-2 .8l-6-4.4c-.8-.6-.8-1 0-1.8l6.3-6c.4-.5.2-.7-.4-.3l-9 5.8c-.5.3-1 .4-1.7.2L6 16.2c-.7-.2-.7-.6 0-.9Z"
+          />
+        </svg>
+        @demo
+      </a>
+      <svg viewBox="0 0 32 32" role="img" aria-label="WhatsApp">
+        <circle cx="16" cy="16" r="16" fill="#21c563" />
+        <path
+          d="M6 26l1.5-5A10 10 0 1 1 11 24.7Z"
+          stroke="white"
+          strokeWidth="1.8"
+          fill="none"
+        />
+        <path
+          fill="white"
+          d="M12 10.4c.5 0 .8.2 1 .8l1.1 2.5c.3.8-.5 1.2-1 2 .9 1.7 2.2 2.9 4.1 3.6l1.2-1.5c.3-.3.6-.3 1-.1l2.5 1.2c.4.2.3 1.5-.3 2.2-2.6 3.3-11.4-2.6-11.4-8 0-1.6 1-2.7 1.8-2.7Z"
+        />
+      </svg>
+      <svg viewBox="0 0 32 32" role="img" aria-label="ВКонтакте">
+        <rect width="32" height="32" rx="9" fill="#07f" />
+        <path
+          fill="white"
+          d="M4.6 9.5h4c.3 5.6 2.8 8 4.8 8.6V9.5h3.8v4.9c2.1-.2 4.3-2.5 5.1-4.9H26c-.6 3-3.1 5.5-4.8 6.5 1.7.8 4.6 3 5.8 6.6h-4.2c-.9-2.3-3-4.1-5.6-4.4v4.4h-.5C9.6 22.6 5 18 4.6 9.5Z"
+        />
+      </svg>
+      <svg viewBox="0 0 32 32" role="img" aria-label="MAX">
+        <defs>
+          <linearGradient id="max-color" x2="1" y2="1">
+            <stop stopColor="#0ccfff" />
+            <stop offset=".5" stopColor="#275aff" />
+            <stop offset="1" stopColor="#9136ef" />
+          </linearGradient>
+        </defs>
+        <rect width="32" height="32" rx="9" fill="url(#max-color)" />
+        <path
+          fill="white"
+          fillRule="evenodd"
+          d="M16 5a11 11 0 1 1-5 20.8c-2.2 1.1-5 1.4-5.5-.1-.5-2 .8-3.9.1-6.7A11 11 0 0 1 16 5Zm0 5a6 6 0 0 0-5.7 8c.4 1 .4 2 .1 3.4 1.2.2 2.1-.2 2.8-.6A6 6 0 1 0 16 10Z"
+        />
+      </svg>
+    </span>
+  );
+}
 const faq = [
-  ["Какие документы нужны?", "Подготовьте паспорт."],
+  ["Какие документы нужны?", "Подготовьте оригинал паспорта"],
   [
     "Кто оплачивает ремонт?",
-    "Мы предоставляем услугу ремонта. Ремонт платный, его оплачивает клиент. Остановитесь в безопасном месте и сообщите менеджеру, что произошло и где вы находитесь.",
+    <>
+      Мы предоставляем услуги ремонта за плату
+      <br />
+      Для уточнения цен обращайтесь:
+      <RepairContacts />
+    </>,
   ],
   [
-    "Можно ли выкупить велосипед?",
-    `Да. Сроки выкупа — ${plans.map((p) => buyoutTerm(p.weeks)).join(", ")}. Для сравнения тарифов считаем месяц равным 30 дням. Точные даты указаны в графике платежей. Первоначальный взнос ${money(downPayment)} уже входит в стоимость.`,
+    "Можно ли выкупить электровелосипед?",
+    <>
+      Да, наш сервис предлагает разные модели электровелосипедов и широкий выбор
+      сроков выкупа
+      <br />
+      Для сравнения тарифов считаем месяц равным 30 дням
+      <br />
+      Точные даты указаны в графике платежей
+      <br />
+      Первоначальный взнос {money(downPayment)} уже входит в стоимость
+    </>,
   ],
   [
     "Где заряжать аккумулятор?",
     <>
-      Заряжать аккумулятор можно в любом безопасном месте, где есть розетка
-      на 220 В. Используйте штатное зарядное устройство и следуйте{" "}
+      Заряжать аккумулятор можно в любом безопасном месте, где есть розетка на
+      220 В
+      <br />
+      Используйте штатное зарядное устройство и следуйте{" "}
       <a
         href="https://tech-iq.ru/upload/iblock/6ad/ivdnoo138z8lk2bbxqnsn5tagqrpe5px.pdf#page=8"
         target="_blank"
         rel="noopener noreferrer"
       >
         инструкции по эксплуатации Wenbox U2 Pro (PDF, стр. 8)
-      </a>.
+      </a>
     </>,
   ],
   [
     "Где находится офис?",
-    `${content.city}, ${content.address}`,
+    <>
+      Вы можете найти нас по адресу <a href="#collection">{content.address}</a>
+    </>,
   ],
   [
     "Возвращается ли залог?",
-    `Да, залог ${money(rental.deposit)} за аренду возвращается на условиях договора.`,
+    `Да, залог ${money(rental.deposit)} за аренду возвращается на условиях договора`,
   ],
   [
     "Чем выкуп отличается от аренды?",
-    "После аренды велосипед возвращается в парк. После выполнения условий договора выкупа он переходит в вашу собственность.",
+    "После аренды вы возвращаете велосипед в офис, а после выполнения условий договора выкупа он переходит в вашу собственность",
   ],
 ] as const;
 export function FAQ() {
@@ -310,30 +398,26 @@ export function FAQ() {
 }
 const channels: Record<string, string> = {
   ВКонтакте: "",
-  Telegram: "",
+  Telegram: telegram,
   MAX: "",
   WhatsApp: "",
 };
 export function Extras() {
-  const [open, set] = useState(false),
-    [msg, notify] = useState("");
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    function close(e: PointerEvent) {
-      if (!ref.current?.contains(e.target as Node)) set(false);
-    }
-    function esc(e: KeyboardEvent) {
-      if (e.key === "Escape") set(false);
-    }
-    window.addEventListener("pointerdown", close);
-    window.addEventListener("keydown", esc);
-    return () => {
-      window.removeEventListener("pointerdown", close);
-      window.removeEventListener("keydown", esc);
-    };
-  }, []);
+  const { open, setOpen, container, trigger } = useMenu<HTMLDivElement>();
+  const [msg, notify] = useState("");
   return (
-    <div ref={ref} className="social">
+    <div ref={container} className="social">
+      <button
+        ref={trigger}
+        aria-label="Связаться с офисом"
+        aria-expanded={open}
+        onClick={() => {
+          setOpen(!open);
+          notify("");
+        }}
+      >
+        {open ? <X /> : <MessagesSquare />}
+      </button>
       {open && (
         <motion.div
           initial={{ opacity: 0, y: 8 }}
@@ -345,7 +429,7 @@ export function Extras() {
               onClick={() =>
                 url
                   ? window.open(url, "_blank", "noopener")
-                  : notify(name + " · Демо. Контакт парка ещё не добавлен.")
+                  : notify(name + " · Контакт офиса ещё не добавлен")
               }
             >
               {name}
@@ -355,16 +439,6 @@ export function Extras() {
           <p role="status">{msg}</p>
         </motion.div>
       )}
-      <button
-        aria-label="Связаться с парком"
-        aria-expanded={open}
-        onClick={() => {
-          set(!open);
-          notify("");
-        }}
-      >
-        {open ? <X /> : <MessagesSquare />}
-      </button>
     </div>
   );
 }

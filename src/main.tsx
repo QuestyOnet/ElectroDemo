@@ -1,6 +1,7 @@
 import { useOffer, Extras, FAQ } from "./Offer";
 import { Book, Hero, reveal } from "./Hero";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { useMenu } from "./useMenu";
 import { createRoot } from "react-dom/client";
 import { motion, MotionConfig, AnimatePresence } from "motion/react";
 import {
@@ -16,7 +17,7 @@ import {
 import { brand, content, links, models, specs, type Copy } from "./content";
 import BikeDetails from "./BikeDetails";
 import Booking from "./Booking";
-import Collection from "./Collection";
+import Collection, { Office } from "./Collection";
 import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/600.css";
 import "@fontsource/onest/500.css";
@@ -34,47 +35,49 @@ function Logo() {
   );
 }
 function Header({ t }: { t: Copy }) {
-  const header = useRef<HTMLElement>(null);
-  const [open, toggle] = useState(false),
-    [active, mark] = useState(""),
+  const { open, setOpen, container, trigger } = useMenu<HTMLElement>();
+  const [active, mark] = useState(""),
     [dark, shade] = useState(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const selector = [...links, "collection"].map((id) => "#" + id).join(",");
+    const targets = Array.from(
+      document.querySelectorAll<HTMLElement>(selector),
+    );
+    const initial = targets.find(({ id }) => location.hash === "#" + id);
+    if (initial) {
+      initial.scrollIntoView({ behavior: "instant" });
+      document.fonts.ready.then(() => {
+        // Correct font reflow only while the target is still at the header.
+        const top = initial.getBoundingClientRect().top;
+        if (top >= 0 && top <= 120 && location.hash === "#" + initial.id)
+          initial.scrollIntoView({ behavior: "instant" });
+      });
+    }
     function update() {
       shade(scrollY > 25);
-      mark(
-        ["bikes", "rates", "contacts", "about"]
-          .filter(
-            (id) =>
-              document.getElementById(id)!.getBoundingClientRect().top <= 120,
-          )
-          .pop() || "",
-      );
-    }
-    function close(e: KeyboardEvent) {
-      if (e.key === "Escape") toggle(false);
+      let current = "";
+      for (const section of targets) {
+        if (section.getBoundingClientRect().top > 120) break;
+        current = section.id;
+      }
+      mark(current);
     }
     update();
     window.addEventListener("scroll", update);
-    window.addEventListener("keydown", close);
+    const observer = new ResizeObserver(update);
+    targets.forEach((section) => observer.observe(section));
     return () => {
       window.removeEventListener("scroll", update);
-      window.removeEventListener("keydown", close);
+      observer.disconnect();
     };
   }, []);
   useEffect(() => {
     if (!open) return;
-    const outside = (e: PointerEvent) => {
-      if (!header.current?.contains(e.target as Node)) toggle(false);
-    };
     const desktop = matchMedia("(min-width: 851px)");
-    const dismiss = () => toggle(false);
+    const dismiss = () => setOpen(false);
     desktop.addEventListener("change", dismiss);
-    document.addEventListener("pointerdown", outside);
-    return () => {
-      desktop.removeEventListener("change", dismiss);
-      document.removeEventListener("pointerdown", outside);
-    };
-  }, [open]);
+    return () => desktop.removeEventListener("change", dismiss);
+  }, [open, setOpen]);
   const items = links.map((id, i) => (
     <a
       key={id}
@@ -86,10 +89,10 @@ function Header({ t }: { t: Copy }) {
   ));
   return (
     <header
-      ref={header}
+      ref={container}
       className={dark || open ? "dark" : ""}
       onClick={(e) => {
-        if ((e.target as Element).closest("a, .social")) toggle(false);
+        if ((e.target as Element).closest("a, .social")) setOpen(false);
       }}
     >
       <div className="bar">
@@ -99,11 +102,12 @@ function Header({ t }: { t: Copy }) {
 
         <Book t={t} />
         <button
+          ref={trigger}
           className="menu"
           aria-label={t.menu}
           aria-expanded={open}
           aria-controls={open ? "mobile-navigation" : undefined}
-          onClick={() => toggle(!open)}
+          onClick={() => setOpen(!open)}
         >
           {open ? <X /> : <Menu />}
         </button>
@@ -117,9 +121,14 @@ function Header({ t }: { t: Copy }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
           >
-            {items.slice(0, 2)}
-            <a href="#collection">{content.address}</a>
-            {items.slice(2)}
+            {items.slice(0, 3)}
+            <a
+              href="#collection"
+              aria-current={active === "collection" ? "location" : undefined}
+            >
+              {t.address}
+            </a>
+            {items.slice(3)}
           </motion.nav>
         )}
       </AnimatePresence>
@@ -156,7 +165,7 @@ function Showcase({
           ))}
         </div>
       </div>
-      <BikeDetails key={offer.bike} alt={offer.bike + " — " + t.photo} />
+      <BikeDetails key={offer.bike} alt={offer.bike + " - " + t.photo} />
       <div className="modelInfo">
         <p>{t.description}</p>
         <div className="specs">
@@ -207,6 +216,7 @@ function App() {
         <Hero t={t} />
         <Showcase t={t} offer={offer} />
         <Booking t={t} offer={offer} />
+        <Office />
         <Collection />
         <About t={t} />
         <FAQ />

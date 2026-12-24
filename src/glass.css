@@ -63,10 +63,6 @@ header .cta,
 .bar nav [aria-current] {
   color: #ffac6a;
 }
-.bar .social {
-  position: relative;
-  inset: auto;
-}
 .bar .social > button,
 .bar .menu {
   width: 44px;
@@ -74,8 +70,6 @@ header .cta,
   border-radius: 12px;
 }
 .bar .social > div {
-  top: 58px;
-  bottom: auto;
   z-index: 2;
 }
 .bar .social svg,
@@ -91,15 +85,13 @@ header .cta,
 }
 .drawer {
   margin: 8px 0 0;
+  gap: 6px;
   padding: 20px 24px;
   max-height: calc(100dvh - 100px);
   overflow: auto;
 }
 .drawer a {
   min-height: 44px;
-}
-.drawer {
-  gap: 6px;
 }
 .actions {
   gap: 12px;
@@ -161,9 +153,6 @@ header .cta,
 .gallery button:active {
   transform: scale(0.97);
   box-shadow: inset 0 3px 8px #0007;
-}
-#home .base {
-  padding: 0;
 }
 .gallery {
   display: flex;
@@ -242,32 +231,18 @@ header .cta,
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    padding: 101px var(--pad) 28px;
-  }
-  #home .visual {
-    top: calc(162px + 36vw);
   }
   #home .base {
     position: relative;
     inset: auto;
-    margin-top: 71vw;
-    order: 1;
   }
   .gallery {
     margin: auto;
   }
   .copy p {
-    order: 2;
-    margin-top: 20px;
     max-width: 100%;
     text-align: center;
     text-wrap: balance;
-  }
-  #home .actions {
-    order: 3;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 18px;
   }
   #home .actions a {
     width: 100%;
@@ -369,9 +344,6 @@ main details[open] summary:after {
 }
 main details[open] summary {
   margin-bottom: 16px;
-}
-#bikes details {
-  margin: 24px 0;
 }
 #bikes .cta:hover,
 #rates .cta:hover,

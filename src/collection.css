@@ -1,3 +1,36 @@
+#office {
+  padding: 3vw var(--pad) 0;
+}
+#office figure {
+  position: relative;
+  margin: 0;
+  max-width: none;
+  border-radius: 22px;
+  overflow: hidden;
+}
+#office img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.9;
+  object-fit: cover;
+  object-position: center 32%;
+}
+#office figcaption {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  background: #080808c9;
+  color: #eee;
+  font-size: 12px;
+}
+@media (max-width: 740px) {
+  #office img {
+    aspect-ratio: 3 / 2;
+  }
+}
 .heroAddress:hover {
   color: #ffb47c;
 }

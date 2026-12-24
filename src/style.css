@@ -119,7 +119,7 @@ header .cta {
 }
 #home {
   height: 100svh;
-  min-height: max(710px, 53vw);
+  min-height: max(710px, 53vw, 22vw + 475px);
   position: relative;
   overflow: hidden;
   display: flex;
@@ -423,9 +423,6 @@ footer {
 
   #home {
     height: auto;
-    min-height: 100svh;
-    display: block;
-    padding: 106px var(--pad) 92px;
   }
   .copy {
     display: contents;
@@ -439,9 +436,6 @@ footer {
     gap: 12px;
   }
   .visual {
-    width: 109vw;
-    right: -4vw;
-    top: calc(139px + 25vw);
     translate: 0;
     mask-image: linear-gradient(
       90deg,
@@ -453,27 +447,10 @@ footer {
   }
   .copy p {
     position: relative;
-    margin-top: 73vw;
-    font-size: 14px;
   }
   .actions {
     flex-direction: row;
     align-items: center;
-    margin-top: 22px;
-    gap: 5vw;
-    font-size: 12px;
-  }
-  .actions .cta {
-    height: 46px;
-    font-size: 12px;
-    padding: 0 16px;
-    gap: 8px;
-  }
-  .base {
-    bottom: 22px;
-  }
-  .base button {
-    padding: 9px;
   }
   .benefits {
     padding-block: 65px;
@@ -489,14 +466,8 @@ footer {
   }
 }
 @media (max-width: 380px) {
-  .actions {
-    gap: 12px;
-  }
   .actions a + a svg {
     display: none;
-  }
-  .actions .cta {
-    padding: 0 10px;
   }
   .bar {
     gap: 7px;
@@ -514,11 +485,6 @@ footer {
     animation: none !important;
   }
 }
-@media (min-width: 741px) and (max-width: 950px) {
-  .copy p {
-    max-width: 34vw;
-  }
-}
 
 .copy p {
   max-width: min(36vw, 37ch);
@@ -529,10 +495,6 @@ article h3 {
 @media (max-width: 740px) {
   .copy p {
     max-width: 36ch;
-    margin-top: 76vw;
-  }
-  .visual {
-    top: calc(147px + 36vw);
   }
   .eyebrow {
     letter-spacing: 0.11em;
@@ -566,8 +528,6 @@ dd {
 .lamp {
   position: absolute;
   pointer-events: none;
-}
-.lamp {
   translate: -50% -50%;
   aspect-ratio: 1;
   background: radial-gradient(
@@ -580,7 +540,7 @@ dd {
   mix-blend-mode: screen;
 }
 @media (prefers-reduced-motion: no-preference) {
-  header .logo:is(:hover, :focus-visible, :active) {
+  .logo {
     background: linear-gradient(
         110deg,
         #eee 34%,
@@ -592,13 +552,13 @@ dd {
       100% 0/320% 100%;
     background-clip: text;
     color: transparent;
-    animation: glint 1.65s linear infinite;
+    animation: glint 3.8s linear infinite;
   }
   @keyframes glint {
     0% {
       background-position: 100% 0;
     }
-    100% {
+    55%, 100% {
       background-position: 0 0;
     }
   }

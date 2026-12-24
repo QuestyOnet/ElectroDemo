@@ -1,15 +1,8 @@
-﻿.frame-0,
-.frame-2 {
+﻿.frame-0 {
   --lx: 37.2%;
   --ly: 25.2%;
   --rx: 3.75%;
   --ry: 6.25%;
-}
-.frame-2 {
-  --lx: 36.5%;
-  --ly: 33.7%;
-  --rx: 3%;
-  --ry: 5.2%;
 }
 .headlight,
 .beam,
@@ -138,10 +131,6 @@
   border-radius: 50%;
   animation: signal 5.7s infinite;
 }
-.frame-2 .towerDot {
-  left: 69.9%;
-  top: 26.3%;
-}
 @keyframes signal {
   0%,
   68%,
@@ -162,11 +151,6 @@
     radial-gradient(ellipse at 63% 45%, #ffb74e80, transparent 35%),
     radial-gradient(ellipse at 29% 76%, #ff944458, transparent 24%);
   animation: warmth 9s infinite alternate;
-}
-.frame-2 .windowLight {
-  left: 59%;
-  top: 25%;
-  height: 20%;
 }
 @keyframes warmth {
   0%,
@@ -194,12 +178,6 @@
   );
   mask-image: radial-gradient(ellipse, #0008, transparent 65%);
   animation: shimmer 4s infinite alternate;
-}
-.frame-2 .ripple {
-  left: 56%;
-  top: 41%;
-  width: 19%;
-  height: 4%;
 }
 @keyframes shimmer {
   from {

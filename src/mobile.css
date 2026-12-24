@@ -58,7 +58,6 @@
     outline: none;
   }
   footer {
-    margin-bottom: 0;
     padding-bottom: env(safe-area-inset-bottom);
     height: calc(94px + env(safe-area-inset-bottom));
   }
@@ -85,9 +84,6 @@
 }
 
 @media (max-width: 850px) {
-  .bar .social > div {
-    right: -50px;
-  }
   header .drawer {
     padding: 10px;
     font-size: 17px;
