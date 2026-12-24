@@ -402,7 +402,7 @@ export function Extras() {
     <div ref={container} className="social" id="office-contact">
       <button
         ref={trigger}
-        aria-label="Связаться с офисом"
+        aria-label="Связаться"
         aria-expanded={open}
         onClick={() => {
           setOpen(!open);
@@ -410,7 +410,7 @@ export function Extras() {
         }}
       >
         {open ? <X size={18} /> : <MessagesSquare size={18} />}
-        Связаться с офисом
+        Связаться
       </button>
       {open && (
         <motion.div
