@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, useLayoutEffect } from "react";
 import { ArrowLeft, ArrowRight, Plus, X } from "lucide-react";
 import "./bike.css";
+import { BikeStats } from "./BikeStats";
 
 const sourceSize = 1254;
 const cropSize = Math.round(sourceSize / 2.15);
@@ -41,7 +42,50 @@ const parts = [
   },
 ];
 
-export default function BikeDetails({ alt }: { alt: string }) {
+const angles = [
+  { title: "Обзор", file: "bike.webp" },
+  { title: "Сбоку", file: "bike-side.webp" },
+  { title: "Спереди", file: "bike-front.webp" },
+  { title: "Сзади", file: "bike-rear.webp" },
+];
+
+export default function BikeDetails({ model }: { model: string }) {
+  const [angle, setAngle] = useState(0);
+  const view = angles[angle];
+  return (
+    <figure className="bikeDetails">
+      {angle === 0 ? (
+        <Inspection alt={model + ", вид спереди в три четверти"} />
+      ) : (
+        <div>
+          <div className="inspection alternateView">
+            <img key={view.file} src={import.meta.env.BASE_URL + view.file}
+              alt={model + ", " + view.title.toLowerCase()} />
+          </div>
+          <div className="partControls">
+            <button type="button" aria-label="Предыдущий ракурс" onClick={() => setAngle(angle - 1)}>
+              <ArrowLeft size={18} />
+            </button>
+            <span aria-live="polite">Визуализация · {view.title}</span>
+            <button type="button" aria-label="Следующий ракурс" onClick={() => setAngle((angle + 1) % angles.length)}>
+              <ArrowRight size={18} />
+            </button>
+          </div>
+        </div>
+      )}
+      <div className="bikeAngles" role="group" aria-label="Ракурс велосипеда">
+        {angles.map(({ title }, i) => (
+          <button type="button" key={title} aria-pressed={angle === i} onClick={() => setAngle(i)}>
+            {title}
+          </button>
+        ))}
+      </div>
+      <BikeStats />
+    </figure>
+  );
+}
+
+function Inspection({ alt }: { alt: string }) {
   const [index, select] = useState(-1);
   const [preview, setPreview] = useState(-1);
   const swipe = useRef<{ x: number; y: number } | null>(null);
@@ -119,8 +163,7 @@ export default function BikeDetails({ alt }: { alt: string }) {
     }
   }, [!!part]);
   return (
-    <figure
-      className="bikeDetails"
+    <div
       onKeyDown={(e) => {
         if (!part) return;
         if (e.key === "Escape") select(-1);
@@ -241,6 +284,6 @@ export default function BikeDetails({ alt }: { alt: string }) {
         </button>
       </div>
       <p aria-live="polite">{(part ?? parts[preview])?.text}</p>
-    </figure>
+    </div>
   );
 }

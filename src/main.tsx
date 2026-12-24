@@ -187,7 +187,7 @@ function Showcase({
           ))}
         </div>
       </div>
-      <BikeDetails key={offer.bike} alt={offer.bike + " - " + t.photo} />
+      <BikeDetails key={offer.bike} model={offer.bike} />
       <div className="modelInfo">
         <p>{t.description}</p>
         <div className="specs">
@@ -197,9 +197,9 @@ function Showcase({
             initial={{ opacity: 0.5 }}
             animate={{ opacity: 1 }}
           >
-            {t.spec.map((s, i) => (
+            {[0, 4].map((i) => (
               <div className="flex justify-between" key={i}>
-                <dt>{s}</dt>
+                <dt>{t.spec[i]}</dt>
                 <dd>{specs[i]}</dd>
               </div>
             ))}

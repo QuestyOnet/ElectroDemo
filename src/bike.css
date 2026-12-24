@@ -18,6 +18,60 @@
   display: block;
   transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.25, 1);
 }
+.alternateView img {
+  height: 100%;
+  object-fit: contain;
+  padding: 5%;
+}
+.bikeAngles,
+.bikeStats {
+  display: grid;
+  text-align: center;
+  margin: 12px auto 0;
+  max-width: 520px;
+}
+.bikeAngles {
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 380px;
+}
+.bikeDetails .bikeAngles button {
+  width: 100%;
+  border: none;
+  border-bottom: 2px solid #ffffff24;
+  border-radius: 0;
+  background: none;
+  color: #ccc;
+  font: 500 clamp(13px, 3.5vw, 15px) Onest, sans-serif;
+}
+.bikeAngles button:is([aria-pressed="true"], :hover) {
+  color: #ffb47c;
+  border-color: #ff994e;
+}
+.bikeStats {
+  grid-template-columns: 1.15fr 1fr 1fr;
+  padding-block: 10px;
+}
+.bikeStats div {
+  border-top: 0;
+  padding: 2px 0;
+}
+.bikeStats div + div {
+  border-left: 1px solid #ffffff29;
+}
+.bikeStats dt {
+  color: #ccc;
+  font-size: clamp(12px, 1vw, 14px);
+}
+.bikeStats svg {
+  margin: 0 auto 6px;
+  color: #ffab66;
+}
+.bikeStats dd {
+  margin-top: 4px;
+  text-align: center;
+  color: #fafafa;
+  font: 500 clamp(13px, 3.6vw, 18px) Onest, sans-serif;
+}
 .partLight {
   position: absolute;
   inset: 0;
@@ -113,8 +167,10 @@
   color: #ffac6a;
   background: #34261b;
 }
+.bikeDetails p:empty {
+  display: none;
+}
 .bikeDetails p {
-  min-height: 4.8em;
   font-size: 15px;
   text-align: center;
   margin: 10px auto 0;

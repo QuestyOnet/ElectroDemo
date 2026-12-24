@@ -437,9 +437,6 @@ main summary:active,
   border-radius: 14px;
   padding: 14px;
 }
-.specs dl div:first-child {
-  grid-column: span 2;
-}
 .specs dt {
   color: #bcbcbc;
   font-size: 12px;

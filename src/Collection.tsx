@@ -2,6 +2,7 @@ import { ArrowUpRight, MapPin } from "lucide-react";
 import { useState } from "react";
 import { content } from "./content";
 import { Extras } from "./Offer";
+import rover from "./peek-rover.svg";
 import "./collection.css";
 
 const address = content.city + ", " + content.address;
@@ -145,6 +146,9 @@ export default function Collection() {
               Москва-река
             </text>
           </g>
+          <path d="M6 191 Q57 166 121 196 T196 164" fill="none"
+            stroke="#ffb47c" strokeWidth="3" strokeDasharray="4 7" strokeLinecap="round" />
+          <image href={rover} x="150" y="106" width="70" height="66" />
           <circle cx="270" cy="127" r="79" fill="url(#pinGlow)" />
           <circle cx="270" cy="127" r="28" fill="#ff994e22" stroke="#ff994e" />
           <circle

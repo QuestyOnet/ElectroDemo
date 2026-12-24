@@ -117,6 +117,14 @@ assert.equal(
   "none",
 );
 assert.equal(await p.locator("dd").count(), 5);
+assert.equal(await p.locator(".bikeStats dd").count(), 3);
+for (const [i, file] of ["bike-side", "bike-front", "bike-rear", "bike"].entries()) {
+  await p.locator(".bikeAngles button").nth((i + 1) % 4).click();
+  const image = p.locator("#bikes .inspection img");
+  await image.evaluate((img) => img.decode());
+  assert.ok((await image.getAttribute("src")).endsWith(file + ".webp"));
+  assert.equal(await p.locator(".partPin:visible").count(), i === 3 ? 4 : 0);
+}
 assert.equal(await p.locator("#rates #contacts").count(), 1);
 assert.equal(await p.locator(".seatLink").innerText(), "");
 const charging = p.locator(".faq details").filter({ hasText: "Где заряжать аккумулятор?" });
