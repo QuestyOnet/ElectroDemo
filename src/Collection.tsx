@@ -59,8 +59,14 @@ export default function Collection() {
               Выбери велосипед и <a href="#rates">тариф</a>
             </span>
           </li>
-          <li>Согласуй время получения с менеджером</li>
-          <li>Приезжай с оригиналом паспорта и забирай велосипед</li>
+          <li>
+            <span className="collectionDesktop">Согласуй время получения с менеджером</span>
+            <span className="collectionMobile">Согласуй время с менеджером</span>
+          </li>
+          <li>
+            <span className="collectionDesktop">Приезжай с оригиналом паспорта и забирай велосипед</span>
+            <span className="collectionMobile">Забери велосипед с оригиналом паспорта</span>
+          </li>
         </ol>
         <Extras />
       </div>

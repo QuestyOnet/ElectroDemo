@@ -311,6 +311,11 @@
   border-radius: 18px;
   padding: 10px 12px;
 }
+.commentTags button[aria-pressed="true"] {
+  background: #ff994e;
+  border-color: #ff994e;
+  color: #100d0b;
+}
 .commentTags button:hover,
 .orderTicket a:hover,
 .demoBadge:hover {

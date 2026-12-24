@@ -15,11 +15,8 @@ export function charge(
     parts.length && active !== "name" && nameValid
       ? 50
       : parts.reduce((s, w) => s + (25 * w.length) / (w.length + 4), 0);
-  const d = phone.replace(/\D/g, "");
-  const p =
-    d.length && active !== "tel" && phoneValid
-      ? 50
-      : 50 * Math.min(1, d.length / (isRussian(phone) ? 11 : 15));
+  const digits = phone.replace(/^\+7/, "").replace(/\D/g, "");
+  const p = phoneValid ? 50 : 5 * Math.min(10, digits.length);
   return n + p === 0
     ? 0
     : ready && n === 50 && p === 50
@@ -27,32 +24,21 @@ export function charge(
       : Math.min(99, Math.round(n + p));
 }
 
-function isRussian(phone: string) {
-  return /^(\+?7|8)/.test(phone.trim());
-}
-
 export function validPhone(phone: string) {
-  const digits = phone.replace(/\D/g, "");
-  return (
-    /^\+?[\d() -]+$/.test(phone) &&
-    (isRussian(phone) ? digits.length === 11 : /^\d{10,15}$/.test(digits))
-  );
+  return /^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$/.test(phone);
 }
 
 export function formatPhone(input: string) {
-  const digits = input.replace(/\D/g, "");
-  if (
-    !isRussian(input) ||
-    !/^\+?[\d() -]+$/.test(input.trim()) ||
-    digits.length > 11
-  )
-    return input;
-  const prefix = digits[0] === "7" ? "+7" : "8";
+  const raw = input.trim().replace(/\D/g, "");
+  const digits = (input.trim().startsWith("+7")
+    ? raw.slice(1)
+    : raw.replace(/^[78](?=\d{10}$)/, "")
+  ).slice(0, 10);
   return (
-    prefix +
-    (digits.length > 1 ? " (" + digits.slice(1, 4) : "") +
-    (digits.length > 4 ? ") " + digits.slice(4, 7) : "") +
-    (digits.length > 7 ? "-" + digits.slice(7, 9) : "") +
-    (digits.length > 9 ? "-" + digits.slice(9) : "")
+    "+7" +
+    (digits.length ? " (" + digits.slice(0, 3) : "") +
+    (digits.length > 3 ? ") " + digits.slice(3, 6) : "") +
+    (digits.length > 6 ? "-" + digits.slice(6, 8) : "") +
+    (digits.length > 8 ? "-" + digits.slice(8) : "")
   );
 }

@@ -243,7 +243,7 @@ export default function Booking({ t, offer: o }: { t: Copy; offer: Offer }) {
     const props = {
       id: key,
       name: key,
-      value: values[key],
+      value: key === "tel" ? values.tel || "+7" : values[key],
       required: i < 2,
       placeholder: " ",
       "aria-invalid": bad,
@@ -255,10 +255,13 @@ export default function Booking({ t, offer: o }: { t: Copy; offer: Offer }) {
         const el = e.currentTarget,
           raw = el.value;
         if (key !== "tel") return write(key, raw);
+        if (raw.startsWith("+") && !raw.startsWith("+7") && raw.length > 1)
+          return;
         const formatted = formatPhone(raw);
         const pos = el.selectionStart ?? raw.length;
-        const count = raw.slice(0, pos).replace(/\D/g, "").length;
-        write(key, formatted);
+        const remaining = raw.slice(pos).replace(/\D/g, "").length;
+        const count = Math.max(1, formatted.replace(/\D/g, "").length - remaining);
+        write(key, formatted === "+7" ? "" : formatted);
         if (raw !== formatted) {
           let caret = 0,
             seen = 0;
@@ -279,6 +282,15 @@ export default function Booking({ t, offer: o }: { t: Copy; offer: Offer }) {
             <input
               {...props}
               type={key === "name" ? "text" : key}
+              inputMode={key === "tel" ? "tel" : undefined}
+              onPaste={key === "tel" ? (event) => {
+                const text = event.clipboardData.getData("text").trim();
+                if (text.replace(/\D/g, "").length < 10) return;
+                event.preventDefault();
+                if (/^(?:[78])?\d{10}$/.test(text.replace(/\D/g, "")) &&
+                    validPhone(formatPhone(text)) && /^\+?[\d() -]+$/.test(text))
+                  write("tel", formatPhone(text));
+              } : undefined}
               autoComplete={key}
               autoCapitalize={key === "name" ? "words" : "none"}
               enterKeyHint={key === "tel" && !optional ? "done" : "next"}
@@ -370,14 +382,13 @@ export default function Booking({ t, offer: o }: { t: Copy; offer: Offer }) {
                         <button
                           type="button"
                           key={text}
+                          aria-pressed={values.comments.split("\n").includes(text)}
                           onClick={() => {
-                            if (!values.comments.includes(text))
-                              write(
-                                "comments",
-                                [values.comments, text]
-                                  .filter(Boolean)
-                                  .join("\n"),
-                              );
+                            const lines = values.comments ? values.comments.split("\n") : [];
+                            const index = lines.indexOf(text);
+                            if (index < 0) lines.push(text);
+                            else lines.splice(index, 1);
+                            write("comments", lines.join("\n"));
                           }}
                         >
                           {text}

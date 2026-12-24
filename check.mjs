@@ -106,7 +106,9 @@ await p.fill("#name", "Иван Иванов");
 await p.focus("#tel");
 assert.equal(await charge(), "50");
 let previousCharge = 50;
-for (const digit of "79990000000") {
+assert.equal(await p.inputValue("#tel"), "+7");
+assert.equal(await p.textContent("#telError"), "Введите 10 цифр номера телефона");
+for (const digit of "9990000000") {
   await p.keyboard.type(digit);
   const next = Number(await charge());
   assert.ok(next > previousCharge);
@@ -120,6 +122,13 @@ await p.keyboard.type("0");
 await p.fill("#comments", "Уточнить время");
 await p.click(".commentTags button:first-child");
 assert.equal(await p.inputValue("#comments"), "Уточнить время\nХочу тест-драйв");
+for (const tag of await p.locator(".commentTags button").all()) {
+  if ((await tag.getAttribute("aria-pressed")) !== "true") await tag.click();
+  assert.equal(await tag.getAttribute("aria-pressed"), "true");
+  await tag.click();
+  assert.equal(await tag.getAttribute("aria-pressed"), "false");
+  assert.equal(await p.inputValue("#comments"), "Уточнить время");
+}
 assert.equal(await charge(), "100");
 await p.click(".modes button:last-child");
 await p.click(".modes button:first-child");
